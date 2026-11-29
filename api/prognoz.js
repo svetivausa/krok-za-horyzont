@@ -14,7 +14,7 @@ const ML_FIELDS = [
 
 // Кожна REPORT_EVERY-та відповідь надсилає Світлані CSV з усіма записами (через Resend).
 // Потрібні змінні: RESEND_API_KEY, PROGNOZ_REPORT_EMAIL; необов'язкова RESEND_FROM.
-const REPORT_EVERY = 1; // ТИМЧАСОВО для перевірки
+const REPORT_EVERY = 10;
 
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const str = (x, max) => (typeof x === 'string' ? x.trim().slice(0, max) : null);
