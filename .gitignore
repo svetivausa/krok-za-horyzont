@@ -3,3 +3,5 @@ CLAUDE.md
 TASKS.md
 content/
 test-code/
+.vercel
+.env*

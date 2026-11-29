@@ -135,3 +135,31 @@ as $$
 $$;
 
 grant execute on function public.keepalive() to anon, authenticated;
+
+
+-- ─────────────────────────────────────────────
+-- КРОК 5. Опитувальник «Прогнозист»
+-- ─────────────────────────────────────────────
+-- Відповіді приходять анонімно з prognozyst.html через api/prognoz.js.
+-- Пише лише сервер ключем service role (він оминає RLS). Політик немає
+-- свідомо: anon і authenticated не можуть ні читати, ні писати.
+-- email заповнений тільки в живому режимі (для листів-звірок через 6 і 12 місяців).
+
+create table if not exists public.prognoz_responses (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz default now(),
+  version text,
+  mode text,
+  sphere text,
+  age text,
+  goal text,
+  email text null,
+  model jsonb,
+  extra jsonb,
+  answers jsonb,
+  final jsonb null
+);
+
+alter table public.prognoz_responses enable row level security;
+revoke all on public.prognoz_responses from anon, authenticated;
+grant select, insert on public.prognoz_responses to service_role;

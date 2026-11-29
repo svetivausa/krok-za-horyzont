@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Прогнозист: опитувальник</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1612);--ink:light-dark(#14201a,#e8f0eb);--soft:light-dark(#5b6b62,#9fb2a7);--field:light-dark(#1e6b48,#174f37);--fieldink:#f2fbf5;--line:light-dark(#d9e4dd,#25352c);--card:light-dark(#f4f8f5,#16211b);--acc:light-dark(#e2553a,#ff7b5f);--accsoft:light-dark(#fde8e2,#3a1e18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--field);color:var(--fieldink);padding:clamp(24px,4vw,48px) max(5vw,16px) 28px}
+.wrap{max-width:680px;margin:0 auto}
+h1{font:700 clamp(28px,5vw,40px)/1.05 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lead{margin:0;max-width:56ch;opacity:.92}
+.stem{display:flex;align-items:center;margin-top:22px;gap:0}
+.node{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.node::before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:4px;background:rgba(255,255,255,.28)}
+.node:first-child::before{display:none}
+.node.done::before,.node.on::before{background:#cdeedd}
+.dot{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:var(--field);position:relative;z-index:1}
+.node.done .dot{background:#cdeedd;border-color:#cdeedd}
+.node.on .dot{background:var(--acc);border-color:#fff}
+.lab{font-size:13px;opacity:.85;text-align:center;white-space:nowrap}
+main{padding:28px max(5vw,16px) 56px}
+.note{background:var(--accsoft);border-radius:10px;padding:10px 14px;margin:0 0 18px;font-size:15px}
+.q{margin:0 0 26px}
+.q h3{font:600 17px/1.4 Manrope,sans-serif;margin:0 0 4px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%}
+.opt:hover{border-color:var(--soft)}
+.opt:focus-visible,textarea:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt .mk{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--soft)}
+.opt.sq .mk{border-radius:5px}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+.opt[aria-pressed=true] .mk{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 3px var(--accsoft)}
+textarea,input[type=email]{width:100%;font:16px/1.5 Manrope,sans-serif;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:84px;resize:vertical}
+.grid{display:grid;gap:8px}
+.gr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;align-items:center}
+.gl{font-weight:600}
+.gc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cell{min-height:44px;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:600 15px Manrope,sans-serif;cursor:pointer}
+.cell:hover{border-color:var(--soft)}
+.cell[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.range{display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;accent-color:var(--acc);height:44px}
+.rv{font:700 26px/1 Unbounded,sans-serif;min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;font:700 16px Manrope,sans-serif;cursor:pointer;border:1.5px solid var(--line);background:transparent;color:inherit}
+.btn.main{background:var(--field);border-color:var(--field);color:var(--fieldink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.err{color:var(--acc);font-size:14px;min-height:1.4em;margin:0}
+.done h2{font:700 clamp(24px,4vw,32px)/1.1 Unbounded,sans-serif;margin:0 0 12px}
+.small{color:var(--soft);font-size:14px}
+@media(max-width:600px){.gr{grid-template-columns:minmax(0,1fr);gap:4px}.gr+.gr{margin-top:6px}.lab{font-size:11px}.lab span{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Прогнозист: опитувальник</h1>
+  <p class="lead">Сім компонентів Формули результату, близько семи хвилин. Відповідай чесно: тут немає правильних відповідей, є лише твоя траєкторія.</p>
+  <div class="stem" id="stem"></div>
+</div></header>
+<main><div class="wrap" id="app"></div><input type="text" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></main>
+<script>
+{
+const STEPS=["Старт","Ціль","Бажання","Переконання","Дії","Обставини","Ресурси","Фінал"];
+const Q=[
+ {id:"mode",s:0,t:"choice",q:"Про яку ціль відповідаєш?",o:[["Про ту, над якою працюю зараз","live"],["Про історію, яка вже завершилась","retro"]]},
+ {id:"sphere",s:0,t:"choice",q:"Сфера цілі",o:[["Робота і гроші","work"],["Стосунки","rel"],["Здоров'я і тіло","health"],["Творчість","art"],["Навчання","study"],["Інше","other"]]},
+ {id:"age",s:0,t:"choice",q:"Вік",o:[["до 25","<25"],["25–34","25-34"],["35–44","35-44"],["45–54","45-54"],["55+","55+"]]},
+ {id:"consent",s:0,t:"multi",q:"Згода",o:[["Погоджуюсь, що відповіді збережуться без імені для дослідження Формули результату. Email потрібен лише для двох листів-звірок через 6 і 12 місяців.","yes"]]},
+ {id:"goal",s:1,t:"text",q:"Опиши ціль одним-двома реченнями",h:"І як зрозуміти, що вона досягнута?"},
+ {id:"scale",s:1,t:"choice",q:"Наскільки великий це крок відносно точки старту?",o:[["Помітний крок уперед",2],["Якісний стрибок, новий рівень",4],["Зміна життя, зовсім інший масштаб",10]]},
+ {id:"years",s:1,t:"choice",q:{live:"За який час плануєш дійти?",retro:"Скільки часу минуло від старту до фіналу?"},o:[["До року",1],["1–2 роки",2],["3–5 років",4],["Понад 5 років",7]]},
+ {id:"b_own",s:2,t:"choice",q:"Якби ніхто й ніколи не дізнався про результат, це все одно було б тобі потрібно?",o:[["Так, однозначно",9],["Скоріше так",7],["Скоріше ні",4],["Ні",1]]},
+ {id:"b_freq",s:2,t:"choice",q:"Як часто ти думаєш про цю ціль без жодних нагадувань?",o:[["Рідко",3],["Іноді",5],["Часто",7],["Постійно",9]]},
+ {id:"o_press",s:2,t:"choice",q:"Чи є хтось, хто чекає від тебе цього результату?",o:[["Ні",0],["Є, але без тиску",1],["Так, і це відчувається як тиск",2]]},
+ {id:"p_id",s:3,t:"choice",q:"Яка думка про себе в цій справі найближча?",o:[["«Це не для таких, як я»",1],["«Навряд чи вийде, але спробую»",4],["«Я вчуся це робити»",6],["«Я з тих, хто це робить»",9]]},
+ {id:"p_sab",s:3,t:"choice",q:"Чи буває, що у вирішальний момент щось усередині гальмує?",h:"Відкладаєш, кидаєш перед фінішем, не надсилаєш готове.",o:[["Часто",-3],["Іноді",-1],["Майже ніколи",0]]},
+ {id:"d_q",s:4,t:"choice",q:"Як ти рухаєшся до цілі?",o:[["Навмання, як вийде",2],["За порадами з інтернету",4],["Є свій метод",6],["Є метод, наставник і розбір помилок",9]]},
+ {id:"d_v",s:4,t:"range",q:"Із 10 останніх справ щодо цієї цілі скільки прямо наближали до неї?",h:"Не зайнятість, а саме рух у бік цілі."},
+ {id:"d_f",s:4,t:"choice",q:"Як часто ти робиш щось для цієї цілі?",o:[["Раз на місяць або рідше",2],["Раз на тиждень",5],["Кілька разів на тиждень",7],["Щодня",9]]},
+ {id:"d_corr",s:4,t:"choice",q:"Коли щось не працює, як швидко змінюєш підхід?",o:[["Майже ніколи",2],["Через кілька місяців",4],["Через кілька тижнів",6],["Одразу, щойно бачу результат",9]]},
+ {id:"o",s:5,t:"choice",q:"Люди поруч щодо цієї цілі...",o:[["Відмовляють або тягнуть назад",2],["Байдужі",4],["Підтримують",7],["Самі вже там, куди ти йдеш",9]]},
+ {id:"m_seen",s:5,t:"choice",q:"Скільки шансів, пов'язаних із цією ціллю, з'явилося за останній місяць?",o:[["Жодного",1],["Один-два",4],["Кілька",6],["Більше, ніж встигаю взяти",9]]},
+ {id:"m_used",s:5,t:"choice",q:"А скільки з них використано?",o:[["Жодного",2],["Частину",5],["Більшість",8]]},
+ {id:"res",s:6,t:"grid",q:"Як із ресурсами для цієї цілі?",h:"Познач кожен рядок.",rows:[["Час","time"],["Гроші","money"],["Навички","skills"],["Потрібні знайомства","people"],["Сили і здоров'я","energy"]],cols:[["Вистачає",2],["Частково",1],["Бракує",0]]},
+ {id:"res_most",s:6,t:"choice",q:"Чого бракує найбільше?",o:[["Часу","time"],["Грошей","money"],["Навичок","skills"],["Потрібних знайомств","people"],["Сил і здоров'я","energy"],["Нічого не бракує","none"]]},
+ {id:"s_back",s:6,t:"choice",q:"Після останньої серйозної невдачі повернення до дій сталося...",o:[["Наступного дня",9],["За тиждень",7],["За місяць",4],["Так і не сталося",1]]},
+ {id:"s_res",s:6,t:"choice",q:"Якщо щось піде не за планом, чи є на що спертися?",h:"Наприклад, запасний варіант, гроші на кілька місяців, люди, які підхоплять.",o:[["Немає",2],["Трохи",5],["Так",8]]},
+ {id:"beta",s:6,t:"choice",q:"Що відбувається з тим, що вже вдалося на цьому шляху?",h:"Успіх буває різним: досвід, знання, вміння, знайомства, гроші, впевненість.",o:[["Нічого, воно просто минає",1],["Радію, але далі все як було",4],["Частину використовую для наступного кроку",6],["Усе здобуте працює на наступний крок",9]]},
+ {id:"fin",s:7,only:"retro",t:"choice",q:"Чим скінчилася історія?",o:[["Ціль досягнута",1],["Частково",0.5],["Не досягнута",0]]},
+ {id:"fin_key",s:7,only:"retro",t:"text",q:"Що стало вирішальним?",opt:1},
+ {id:"fin_eps",s:7,only:"retro",t:"choice",q:"Чи сталося щось непередбачуване, що сильно вплинуло?",o:[["Ні","no"],["Так, на краще","up"],["Так, на гірше","down"]]},
+ {id:"fin_eps_t",s:7,only:"retro",t:"text",q:"Що саме сталося?",opt:1,h:"Якщо було."},
+ {id:"email",s:7,only:"live",t:"email",q:"Email для звірки результату",h:"Прогноз має сенс лише тоді, коли його можна перевірити. Через 6 і 12 місяців надішлемо одне коротке питання: що вийшло. Більше нічого."}
+];
+const app=document.getElementById("app"),stem=document.getElementById("stem");
+let st={step:0,a:{}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vis=q=>!q.only||q.only===st.a.mode;
+const qt=q=>typeof q.q==="string"?q.q:q.q[st.a.mode||"live"];
+function drawStem(){stem.innerHTML=STEPS.map((n,i)=>`<div class="node ${i<st.step?"done":i===st.step?"on":""}"><div class="dot"></div><div class="lab">${i===st.step||i===0||i===STEPS.length-1?n:"<span>"+n+"</span>"}</div></div>`).join("")}
+function qHTML(q){
+ const v=st.a[q.id];let h=`<div class="q"><h3>${esc(qt(q))}</h3>${q.h?`<p class="hint">${esc(q.h)}</p>`:""}`;
+ if(q.t==="choice"||q.t==="multi"){h+=`<div class="opts" role="group">`+q.o.map(([l,val],i)=>{const on=q.t==="multi"?(v||[]).includes(val):v===val;return`<button type="button" class="opt ${q.t==="multi"?"sq":""}" data-q="${q.id}" data-i="${i}" aria-pressed="${on}"><span class="mk"></span><span>${esc(l)}</span></button>`}).join("")+`</div>`}
+ else if(q.t==="grid"){const g=v||{};h+=`<div class="grid">`+q.rows.map(([rl,rk])=>`<div class="gr"><span class="gl">${esc(rl)}</span><div class="gc" role="group" aria-label="${esc(rl)}">`+q.cols.map(([cl,cv],i)=>`<button type="button" class="cell" data-q="${q.id}" data-r="${rk}" data-i="${i}" aria-pressed="${g[rk]===cv}">${esc(cl)}</button>`).join("")+`</div></div>`).join("")+`</div>`}
+ else if(q.t==="text")h+=`<textarea id="f_${q.id}" data-q="${q.id}">${esc(v||"")}</textarea>`;
+ else if(q.t==="email")h+=`<input type="email" id="f_${q.id}" data-q="${q.id}" value="${esc(v||"")}" autocomplete="email">`;
+ else if(q.t==="range"){const r=v??5;h+=`<div class="range"><input type="range" id="f_${q.id}" data-q="${q.id}" min="0" max="10" step="1" value="${r}"><span class="rv" id="rv_${q.id}">${r}</span></div>`;if(v===undefined)st.a[q.id]=5}
+ return h+`</div>`}
+function render(){
+ drawStem();
+ if(st.step>=STEPS.length)return renderDone();
+ const qs=Q.filter(q=>q.s===st.step&&vis(q));
+ let h="";
+ if(st.a.mode==="retro"&&st.step>=2&&st.step<=6)h+=`<p class="note">Відповідай так, як було на початку тієї історії, а не як є зараз.</p>`;
+ h+=qs.map(qHTML).join("");
+ h+=`<p class="err" id="err" aria-live="polite"></p><div class="nav"><button class="btn" id="back" ${st.step===0?"disabled":""}>Назад</button><button class="btn main" id="next">${st.step===STEPS.length-1?"Надіслати":"Далі"}</button></div>`;
+ app.innerHTML=h;window.scrollTo({top:0})}
+function missing(){return Q.filter(q=>q.s===st.step&&vis(q)&&!q.opt).find(q=>{const v=st.a[q.id];if(q.t==="multi")return q.id==="consent"?!(v||[]).includes("yes"):false;if(q.t==="text")return !(v||"").trim();if(q.t==="email")return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v||"").trim());if(q.t==="grid")return q.rows.some(([,rk])=>(v||{})[rk]===undefined);return v===undefined})}
+app.addEventListener("click",e=>{
+ const c=e.target.closest(".cell");
+ if(c){const q=Q.find(x=>x.id===c.dataset.q);st.a[q.id]={...(st.a[q.id]||{}),[c.dataset.r]:q.cols[+c.dataset.i][1]};
+  render();const el=app.querySelector(`.cell[data-q="${q.id}"][data-r="${c.dataset.r}"][data-i="${c.dataset.i}"]`);el&&el.focus();return}
+ const b=e.target.closest(".opt");
+ if(b){const q=Q.find(x=>x.id===b.dataset.q),val=q.o[+b.dataset.i][1];
+  if(q.t==="multi"){const cur=new Set(st.a[q.id]||[]);cur.has(val)?cur.delete(val):cur.add(val);st.a[q.id]=[...cur]}else st.a[q.id]=val;
+  render();const el=app.querySelector(`[data-q="${q.id}"][data-i="${b.dataset.i}"]`);el&&el.focus();return}
+ if(e.target.id==="back"){st.step--;render()}
+ if(e.target.id==="next"){const m=missing();if(m){document.getElementById("err").textContent="Бракує відповіді: "+qt(m);return}
+  if(st.step===STEPS.length-1)submit();else{st.step++;render()}}
+ if(e.target.id==="again"){st={step:0,a:{}};saved=null;render()}
+ if(e.target.id==="retry"){st.step=STEPS.length-1;render();submit()}
+});
+app.addEventListener("input",e=>{const id=e.target.dataset.q;if(!id)return;const q=Q.find(x=>x.id===id);
+ st.a[id]=q.t==="range"?+e.target.value:e.target.value;if(q.t==="range")document.getElementById("rv_"+id).textContent=e.target.value});
+const cl=x=>Math.max(0,Math.min(10,Math.round(x)));
+function model(){const a=st.a;
+ const B=a.b_own<=4?a.b_own:(a.b_own+a.b_freq)/2;
+ return {"Б":cl(B),"П":cl(a.p_id+a.p_sab),"Д_якість":a.d_q,"Д_вектор":a.d_v,"Д_частота":a.d_f,"О":a.o,"М":cl((a.m_seen+a.m_used)/2),"Рес":cl(Object.values(a.res||{}).reduce((x,y)=>x+y,0)),"стійкість":cl((a.s_back+a.s_res)/2),"β":a.beta,"роки":a.years,"ціль_множник":a.scale}}
+function record(){const a=st.a;const r={v:"q1",created:new Date().toISOString(),mode:a.mode,sphere:a.sphere,age:a.age,goal:a.goal,answers:{...a},model:model(),extra:{тиск_ззовні:a.o_press,корекція_курсу:a.d_corr,запас:a.s_res,найбільше_бракує:a.res_most}};
+ delete r.answers.email;delete r.answers.consent;
+ if(a.mode==="retro")r.final={факт:a.fin,вирішальне:a.fin_key||"",ε:a.fin_eps,ε_опис:a.fin_eps_t||""};
+ if(a.mode==="live"&&(a.email||"").trim())r.email=a.email.trim();return r}
+let saved=null;
+async function submit(){
+ const btn=document.getElementById("next");btn.disabled=true;btn.textContent="Зберігаю...";
+ try{const res=await fetch("/api/prognoz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...record(),hp:document.getElementById("hp").value})});
+  saved=res.ok?"ok":"fail"}catch(e){saved="fail"}
+ st.step=STEPS.length;render()}
+function renderDone(){
+ const ok=saved==="ok";
+ app.innerHTML=`<div class="done"><h2>${ok?"Дякую.":"Не вдалося зберегти."}</h2>
+ <p>${ok?"Відповіді збережено.":"Перевір інтернет і спробуй ще раз. Відповіді нікуди не зникли."}</p>
+ ${ok&&st.a.mode==="live"?`<p class="small">Через 6 і 12 місяців прийде одне коротке питання на пошту. Так ми побачимо, наскільки прогноз влучив.</p>`:""}
+ <div class="nav" style="justify-content:flex-start">${ok?`<button class="btn" id="again">Ще одна історія</button>`:`<button class="btn main" id="retry">Спробувати ще раз</button>`}</div>
+ </div>`}
+render();
+}
+</script>
+</body>
+</html>
