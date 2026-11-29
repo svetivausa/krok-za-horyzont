@@ -12,6 +12,10 @@ const ML_FIELDS = [
   { key: 'prognoz_id',   type: 'text' },
 ];
 
+// Кожна REPORT_EVERY-та відповідь надсилає Світлані CSV з усіма записами (через Resend).
+// Потрібні змінні: RESEND_API_KEY, PROGNOZ_REPORT_EMAIL; необов'язкова RESEND_FROM.
+const REPORT_EVERY = 1; // ТИМЧАСОВО для перевірки
+
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const str = (x, max) => (typeof x === 'string' ? x.trim().slice(0, max) : null);
 
@@ -88,7 +92,70 @@ export default async function handler(req, res) {
     }
   }
 
+  // 3. Звіт кожні REPORT_EVERY відповідей. Будь-яка помилка тут тільки в лог.
+  try {
+    await maybeSendReport(key);
+  } catch (e) {
+    console.error('prognoz: report failed', e.message);
+  }
+
   return res.status(200).json({ success: true, id });
+}
+
+async function maybeSendReport(key) {
+  const h = { apikey: key };
+  if (!key.startsWith('sb_')) h.Authorization = `Bearer ${key}`;
+
+  const c = await fetch(`${SUPABASE_URL}/rest/v1/prognoz_responses?select=id`, {
+    headers: { ...h, Prefer: 'count=exact', Range: '0-0' },
+  });
+  const total = Number(String(c.headers.get('content-range') || '').split('/')[1]);
+  if (!Number.isFinite(total) || total === 0 || total % REPORT_EVERY !== 0) return;
+
+  const resendKey = process.env.RESEND_API_KEY;
+  const to = process.env.PROGNOZ_REPORT_EMAIL;
+  if (!resendKey || !to) throw new Error('RESEND_API_KEY or PROGNOZ_REPORT_EMAIL is not set');
+
+  // усі записи сторінками по 1000
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/prognoz_responses?select=*&order=created_at.asc`, {
+      headers: { ...h, Range: `${from}-${from + 999}` },
+    });
+    if (!r.ok) throw new Error(`supabase export ${r.status}`);
+    const page = await r.json();
+    rows.push(...page);
+    if (page.length < 1000) break;
+  }
+
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM || 'Прогнозист <onboarding@resend.dev>',
+      to: [to],
+      subject: `Прогнозист: уже ${total} історій`,
+      text: 'Таблиця в додатку. Перешли її Claude для аналізу.',
+      attachments: [{
+        filename: `prognozyst-${new Date().toISOString().slice(0, 10)}-${total}.csv`,
+        content: Buffer.from(toCsv(rows), 'utf8').toString('base64'),
+      }],
+    }),
+  });
+  if (!r.ok) throw new Error(`resend ${r.status} ${await r.text()}`);
+}
+
+// CSV для Excel: UTF-8 з BOM, усі колонки крім email, jsonb як JSON-рядок у клітинці
+function toCsv(rows) {
+  const cols = [];
+  for (const row of rows) for (const k of Object.keys(row)) if (k !== 'email' && !cols.includes(k)) cols.push(k);
+  const cell = v => {
+    if (v === null || v === undefined) return '';
+    const s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [cols.join(','), ...rows.map(row => cols.map(k => cell(row[k])).join(','))];
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';
 }
 
 // Лічильник для шапки сторінки: скільки історій уже зібрано. Кеш 5 хвилин на CDN.
