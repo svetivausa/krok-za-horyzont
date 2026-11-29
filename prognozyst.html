@@ -65,7 +65,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
 .bar .bl{font-weight:600;font-size:15px}
 .bar .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
 .bar .fl{height:100%;border-radius:7px;background:var(--soft)}
-.bar.top .fl{background:var(--field)}
+.bar.hi .fl{background:var(--field)}
 .bar.low .fl{background:var(--acc)}
 .bar .bv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .verdict h3{font:700 18px/1.3 Manrope,sans-serif;margin:20px 0 6px}
@@ -181,7 +181,7 @@ const TX={
  "β":{s:"Кожен успіх працював на наступний крок. Так працює банк зі складними відсотками.",w:"Здобуте не поверталося в справу. Без цього навіть успіхи не складаються в ріст.",n:"Здобуте не повертається в справу. Без цього навіть успіхи не складаються в ріст."}
 };
 function comps(){const m=model();return[["Б",m["Б"]],["П",m["П"]],["Д",cl(Math.sqrt(m["Д_якість"]*m["Д_частота"])*m["Д_вектор"]/10)],["О",m["О"]],["М",m["М"]],["Рес",m["Рес"]],["β",m["β"]]]}
-function bars(list,top,low){return`<div class="bars">`+list.map(([k,v])=>`<div class="bar ${top.includes(k)?"top":""} ${k===low?"low":""}"><span class="bl">${NM[k]}</span><span class="tr"><span class="fl" style="display:block;width:${Math.max(4,v*10)}%"></span></span><span class="bv">${v}</span></div>`).join("")+`</div>`}
+function bars(list,top,low){return`<div class="bars">`+list.map(([k,v])=>`<div class="bar ${top.includes(k)?"hi":""} ${k===low?"low":""}"><span class="bl">${NM[k]}</span><span class="tr"><span class="fl" style="display:block;width:${Math.max(4,v*10)}%"></span></span><span class="bv">${v}</span></div>`).join("")+`</div>`}
 function lackLine(now){const x=LACK[st.a.res_most];return x?(now?" Найбільше бракує ":" Найбільше бракувало ")+x+".":""}
 async function submit(){
  const btn=document.getElementById("next");btn.disabled=true;btn.textContent="Зберігаю...";
