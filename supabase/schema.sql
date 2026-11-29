@@ -163,3 +163,6 @@ create table if not exists public.prognoz_responses (
 alter table public.prognoz_responses enable row level security;
 revoke all on public.prognoz_responses from anon, authenticated;
 grant select, insert on public.prognoz_responses to service_role;
+
+-- v2 (29.11.2026): звідки прийшла людина (?src= у посиланні: fb, mail, yt, share...)
+alter table public.prognoz_responses add column if not exists src text;

@@ -17,6 +17,7 @@ const str = (x, max) => (typeof x === 'string' ? x.trim().slice(0, max) : null);
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  if (req.method === 'GET' && req.query && req.query.count) return countResponses(res);
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!String(req.headers['content-type'] || '').includes('application/json') || !isObj(req.body)) {
     return res.status(400).json({ error: 'JSON body expected' });
@@ -37,6 +38,7 @@ export default async function handler(req, res) {
 
   const row = {
     version: str(b.v, 20),
+    src: typeof b.src === 'string' ? b.src.replace(/[^\w-]/g, '').slice(0, 40) || null : null,
     mode: b.mode,
     sphere: str(b.sphere, 40),
     age: str(b.age, 20),
@@ -87,6 +89,24 @@ export default async function handler(req, res) {
   }
 
   return res.status(200).json({ success: true, id });
+}
+
+// Лічильник для шапки сторінки: скільки історій уже зібрано. Кеш 5 хвилин на CDN.
+async function countResponses(res) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return res.status(500).json({ error: 'Storage not configured' });
+  try {
+    const h = { apikey: key, Prefer: 'count=exact', Range: '0-0' };
+    if (!key.startsWith('sb_')) h.Authorization = `Bearer ${key}`;
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/prognoz_responses?select=id`, { headers: h });
+    const total = Number(String(r.headers.get('content-range') || '').split('/')[1]);
+    if (!Number.isFinite(total)) return res.status(502).json({ error: 'Count unavailable' });
+    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+    return res.status(200).json({ count: total });
+  } catch (e) {
+    console.error('prognoz: count failed', e.message);
+    return res.status(502).json({ error: 'Count unavailable' });
+  }
 }
 
 async function addToMailerLite(email, fields) {
