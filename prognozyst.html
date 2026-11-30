@@ -228,7 +228,7 @@ const bar=(name,v,cls)=>`<div class="bar ${cls}"><span class="bl">${name}</span>
 function bars(list,top,lows){return`<div class="bars">`+list.map(([k,v])=>bar(NM[k],v,(top.includes(k)?"hi ":"")+(lows.includes(k)?"low":""))).join("")+`</div>`}
 function betaRow(){const b=model()["β"];if(!num(b))return"";
  return`<div class="verdict"><h3>Як ти вкладав(ла) результат назад (β)</h3><p>Це не компонент, а відсоток, з яким результат повертається в ресурси, як у банку зі складними відсотками.</p></div><div class="bars">${bar("β",b,"")}</div>`}
-const LOW_MAX=6,STRONG_MIN=7;
+const STRONG_MIN=7;
 const andList=ks=>{const n=ks.map(k=>NM[k]);return n.length<2?n.join(""):n.slice(0,-1).join(", ")+" і "+n[n.length-1]};
 function lackLine(now){const x=LACK[st.a.res_most];return x?(now?" Найбільше бракує ":" Найбільше бракувало ")+x+".":""}
 async function submit(){
@@ -240,12 +240,15 @@ function renderDone(){
  const ok=saved==="ok";
  if(!ok){app.innerHTML=`<div class="done"><h2>Не вдалося зберегти.</h2><p>Перевір інтернет і спробуй ще раз. Відповіді нікуди не зникли.</p><div class="nav" style="justify-content:flex-start"><button class="btn main" id="retry">Спробувати ще раз</button></div></div>`;return}
   const a=st.a,list=comps(),minV=Math.min(...list.map(x=>x[1]));
- // найслабші: лише оцінки ≤ LOW_MAX; при рівних усі, Переконання першими (закон саботажу)
- const lows=minV<=LOW_MAX?list.filter(x=>x[1]===minV).map(x=>x[0]).sort((x,y)=>(y==="П")-(x==="П")):[];
+ // найнижчі: усі з мінімальною оцінкою, Переконання першими (закон саботажу); червоні лише при оцінці ≤ 4
+ const lows=list.length?list.filter(x=>x[1]===minV).map(x=>x[0]).sort((x,y)=>(y==="П")-(x==="П")):[];
  const sorted=list.filter(x=>!lows.includes(x[0])).sort((x,y)=>y[1]-x[1]||list.indexOf(x)-list.indexOf(y));
  const second=sorted.length>1?sorted[1][1]:sorted.length?sorted[0][1]:0,top=sorted.filter(x=>x[1]>=second).slice(0,3).map(x=>x[0]);
  const now=a.mode==="live",wtxt=k=>esc((now?TX[k].n:TX[k].w)+(k==="Рес"?lackLine(now):""));
- const lowsH=(one,many)=>(lows.length>1?many:one)+": "+andList(lows),lowsP=lows.map(k=>`<p>${wtxt(k)}</p>`).join("");
+ // найнижча 5 і вище: це не провал, а простір для росту; смужка лишається сірою
+ const grow=lows.length>0&&minV>=5,red=grow?[]:lows;
+ const lowsH=(one,many)=>(grow?"Найбільше простору для росту":lows.length>1?many:one)+": "+andList(lows);
+ const lowsP=grow?`<p>${now?"Тут усе непогано, але саме цей компонент може дати найбільший приріст.":"Тут усе було непогано, але саме цей компонент міг дати найбільший приріст."}</p>`:lows.map(k=>`<p>${wtxt(k)}</p>`).join("");
  // живий режим: усі компоненти ≥ STRONG_MIN, від найсильнішого
  const strong=list.filter(x=>x[1]>=STRONG_MIN).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
  // з текстом лише два найсильніші, решта одним рядком
@@ -256,7 +259,7 @@ function renderDone(){
  let h=`<div class="done">`;
  if(a.mode==="retro"){
   const head=a.fin===1?"Ціль досягнута. Ось що тебе вивезло.":a.fin===0.5?"Частково. Ось що тягнуло і що гальмувало.":"Ціль не досягнута. Це не вирок: ось де застрягло.";
-  h+=`<h2>${head}</h2>`+bars(list,top,lows)+`<div class="verdict">`;
+  h+=`<h2>${head}</h2>`+bars(list,top,red)+`<div class="verdict">`;
   if(top.length&&sorted[top.length-1][1]>=6)h+=`<h3>${a.fin===0?"Що вже було сильним":"Що тягнуло"}: ${andList(top)}</h3>`+top.map(k=>`<p>${esc(TX[k].s)}</p>`).join("");
   else if(top.length)h+=`<h3>Відносно найсильніше: ${andList(top)}</h3><p>Явних сильних сторін у тій історії не було: майже всі компоненти нижче середини. Тому навіть один підсилений компонент міг би змінити багато.</p>`;
   h+=(lows.length?`<h3>${a.fin===0?lowsH("Де застрягло","Де застрягло"):lowsH("Найслабше місце","Найслабші місця")}</h3>${lowsP}`:noLows)+rulesBlock;
@@ -267,7 +270,7 @@ function renderDone(){
   h+=`<p>П'ять із семи компонентів у твоїх руках. Це Бажання, Переконання, Дії, Можливості і Ресурси. Наступну історію можна зібрати інакше.</p><p class="small">Це розбір за моделлю Формули результату, а не діагноз.</p></div>`+betaRow();
   h+=`<div class="nav" style="justify-content:flex-start"><button class="btn main" id="live">Розібрати поточну ціль</button><button class="btn" id="share">Поділитися опитувальником</button><button class="btn" id="again">Ще одна історія</button></div>`;
  } else {
-  h+=`<h2>Дякую. Ось твоя карта зараз.</h2>`+bars(list,top,lows)+`<div class="verdict">${strongNow}${lows.length?`<h3>${lowsH("Найслабше місце","Найслабші місця")}</h3>${lowsP}<p>Саме тут навіть невеликий крок дає найбільше, бо компоненти множаться.</p>`:noLows}${rulesBlock}</div>`+betaRow();
+  h+=`<h2>Дякую. Ось твоя карта зараз.</h2>`+bars(list,top,red)+`<div class="verdict">${strongNow}${lows.length?`<h3>${lowsH("Найслабше місце","Найслабші місця")}</h3>${lowsP}${grow?"":"<p>Саме тут навіть невеликий крок дає найбільше, бо компоненти множаться.</p>"}`:noLows}${rulesBlock}</div>`+betaRow();
   h+=`<p class="small">Через 6 і 12 місяців прийде одне коротке питання на пошту. А через рік покажемо, що модель прогнозувала на старті, і порівняємо з тим, що вийшло.</p>`;
   h+=`<div class="nav" style="justify-content:flex-start"><button class="btn main" id="share">Поділитися опитувальником</button><button class="btn" id="again">Розібрати завершену історію</button></div>`;
  }
