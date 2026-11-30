@@ -114,7 +114,7 @@ const Q=[
  {id:"b_own",s:2,t:"choice",q:"Якби ніхто й ніколи не дізнався про результат, це все одно було б тобі потрібно?",o:[["Так, однозначно",9],["Скоріше так",7],["Скоріше ні",4],["Ні",1]]},
  {id:"b_freq",s:2,t:"choice",q:"Як часто ти думаєш про цю ціль без жодних нагадувань?",o:[["Рідко",3],["Іноді",5],["Часто",7],["Постійно",9]]},
  {id:"o_press",s:2,t:"choice",q:"Чи є хтось, хто чекає від тебе цього результату?",o:[["Ні",0],["Є, але без тиску",1],["Так, і це відчувається як тиск",2]]},
- {id:"p_id",s:3,t:"choice",q:"Яка думка про себе в цій справі найближча?",o:[["«Це не для таких, як я»",1],["«Навряд чи вийде, але спробую»",4],["«Я вчуся це робити»",6],["«Я з тих, хто це робить»",9]]},
+ {id:"p_id",s:3,t:"choice",q:"Яка думка про себе в цій справі найближча?",o:[["«Це не для таких, як я»",1],["«Навряд чи вийде, але спробую»",4],["«Я вчуся це робити»",7],["«Я з тих, хто це робить»",9]]},
  {id:"p_sab",s:3,t:"choice",q:"Чи буває, що у вирішальний момент щось усередині гальмує?",h:"Відкладаєш, кидаєш перед фінішем, не надсилаєш готове.",o:[["Часто",-3],["Іноді",-1],["Майже ніколи",0]]},
  {id:"d_q",s:4,t:"choice",q:"Як ти рухаєшся до цілі?",o:[["Навмання, як вийде",2],["За порадами з інтернету",4],["Є свій метод",6],["Є метод, наставник і розбір помилок",9]]},
  {id:"d_v",s:4,t:"range",q:"Із 10 останніх справ щодо цієї цілі скільки прямо наближали до неї?",h:"Не зайнятість, а саме рух у бік цілі."},
@@ -150,7 +150,7 @@ function qHTML(q){
  else if(q.t==="email")h+=`<input type="email" id="f_${q.id}" data-q="${q.id}" value="${esc(v||"")}" autocomplete="email">`;
  else if(q.t==="range")h+=`<div class="range"><input type="range" id="f_${q.id}" data-q="${q.id}" min="0" max="10" step="1" value="${v??5}"><span class="rv" id="rv_${q.id}">${v??"?"}</span></div>`;
  return h+`</div>`}
-function render(){
+function render(keep){
  drawStem();
  if(st.step>=STEPS.length)return renderDone();
  const qs=Q.filter(q=>q.s===st.step&&vis(q));
@@ -158,17 +158,23 @@ function render(){
  if(st.a.mode==="retro"&&st.step>=2&&st.step<=7)h+=`<p class="note">Відповідай так, як було на початку тієї історії, а не як є зараз.</p>`;
  h+=qs.map(qHTML).join("");
  h+=`<p class="err" id="err" aria-live="polite"></p><div class="nav"><button class="btn" id="back" ${st.step===0?"disabled":""}>Назад</button><button class="btn main" id="next">${st.step===STEPS.length-1?"Надіслати":"Далі"}</button></div>`;
- app.innerHTML=h;window.scrollTo({top:0})}
+ app.innerHTML=h;if(!keep)window.scrollTo({top:0})}
+// після відповіді: сторінка лишається на місці; якщо питання вже має відповідь, а наступне нижче екрана, м'яко підтягуємо його
+function revealNext(qid){const q=Q.find(x=>x.id===qid),v=st.a[qid];
+ const done=q.t==="grid"?q.rows.every(([,rk])=>(v||{})[rk]!==undefined):v!==undefined;if(!done)return;
+ const cur=app.querySelector(`[data-q="${qid}"]`)?.closest(".q"),next=cur&&cur.nextElementSibling;
+ if(!next)return;const r=next.getBoundingClientRect();
+ if(r.top>innerHeight*0.7)window.scrollBy({top:r.top-innerHeight*0.3,behavior:"smooth"})}
 function missing(){return Q.filter(q=>q.s===st.step&&vis(q)&&!q.opt).find(q=>{const v=st.a[q.id];if(q.t==="multi")return q.id==="consent"?!(v||[]).includes("yes"):false;if(q.t==="text")return !(v||"").trim();if(q.t==="email")return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v||"").trim());if(q.t==="grid")return q.rows.some(([,rk])=>(v||{})[rk]===undefined);return v===undefined})}
 app.addEventListener("click",e=>{
  if(e.target.type==="range"){st.a[e.target.dataset.q]=+e.target.value;document.getElementById("rv_"+e.target.dataset.q).textContent=e.target.value;return}
  const c=e.target.closest(".cell");
  if(c){const q=Q.find(x=>x.id===c.dataset.q);st.a[q.id]={...(st.a[q.id]||{}),[c.dataset.r]:q.cols[+c.dataset.i][1]};
-  render();const el=app.querySelector(`.cell[data-q="${q.id}"][data-r="${c.dataset.r}"][data-i="${c.dataset.i}"]`);el&&el.focus();return}
+  render(true);const el=app.querySelector(`.cell[data-q="${q.id}"][data-r="${c.dataset.r}"][data-i="${c.dataset.i}"]`);el&&el.focus({preventScroll:true});revealNext(q.id);return}
  const b=e.target.closest(".opt");
  if(b){const q=Q.find(x=>x.id===b.dataset.q),val=qo(q)[+b.dataset.i][1];
   if(q.t==="multi"){const cur=new Set(st.a[q.id]||[]);cur.has(val)?cur.delete(val):cur.add(val);st.a[q.id]=[...cur]}else st.a[q.id]=val;
-  render();const el=app.querySelector(`[data-q="${q.id}"][data-i="${b.dataset.i}"]`);el&&el.focus();return}
+  render(true);const el=app.querySelector(`[data-q="${q.id}"][data-i="${b.dataset.i}"]`);el&&el.focus({preventScroll:true});revealNext(q.id);return}
  if(e.target.id==="back"){st.step--;render()}
  if(e.target.id==="next"){const m=missing();if(m){document.getElementById("err").textContent="Бракує відповіді: "+qt(m);return}
   if(st.step===STEPS.length-1)submit();else{st.step++;render()}}
@@ -186,7 +192,7 @@ const val=x=>num(x)?x:null;
 function model(){const a=st.a,res=a.res&&Object.keys(a.res).length===5?Object.values(a.res):null;
  const B=!num(a.b_own)?null:a.b_own<=4?a.b_own:has(a.b_freq)?(a.b_own+a.b_freq)/2:null;
  return {"Б":B===null?null:cl(B),"П":has(a.p_id,a.p_sab)?cl(a.p_id+a.p_sab):null,"Д_якість":val(a.d_q),"Д_вектор":val(a.d_v),"Д_частота":val(a.d_f),"О":val(a.o),"М":has(a.m_see,a.m_take,a.m_go)?cl((a.m_see+a.m_take+a.m_go)/3):null,"Рес":res?cl(res.reduce((x,y)=>x+y,0)):null,"стійкість":has(a.s_back,a.s_res)?cl((a.s_back+a.s_res)/2):null,"β":val(a.beta),"роки":val(a.years),"ціль_множник":val(a.scale)}}
-function record(){const a=st.a;const r={v:"q3",src:SRC,created:new Date().toISOString(),mode:a.mode,sphere:a.sphere,age:a.age,goal:a.goal,answers:{...a},model:model(),extra:{тиск_ззовні:a.o_press,корекція_курсу:a.d_corr,запас:a.s_res,найбільше_бракує:a.res_most}};
+function record(){const a=st.a;const r={v:"q4",src:SRC,created:new Date().toISOString(),mode:a.mode,sphere:a.sphere,age:a.age,goal:a.goal,answers:{...a},model:model(),extra:{тиск_ззовні:a.o_press,корекція_курсу:a.d_corr,запас:a.s_res,найбільше_бракує:a.res_most}};
  delete r.answers.email;delete r.answers.consent;
  if(a.mode==="retro")r.final={факт:a.fin,вирішальне:a.fin_key||"",ε:a.fin_eps,ε_опис:a.fin_eps_t||""};
  if(a.mode==="live"&&(a.email||"").trim())r.email=a.email.trim();return r}
@@ -203,7 +209,8 @@ const TX={
  "Рес":{s:"Пального вистачало: часу, сил, навичок, людей.",w:"Пального бракувало.",n:"Пального бракує.",sn:"Пального вистачає: часу, сил, навичок, людей."}
 };
 // шість компонентів, які мають питання; без відповідей компонент не показується
-function comps(){const m=model(),D=has(m["Д_якість"],m["Д_частота"],m["Д_вектор"])?cl(Math.sqrt(m["Д_якість"]*m["Д_частота"])*m["Д_вектор"]/10):null;
+// Дії = середнє геометричне якості, частоти і вектора: нуль у будь-якій складовій обнуляє, три сімки дають 7
+function comps(){const m=model(),D=has(m["Д_якість"],m["Д_частота"],m["Д_вектор"])?cl(Math.cbrt(m["Д_якість"]*m["Д_частота"]*m["Д_вектор"])):null;
  return[["Б",m["Б"]],["П",m["П"]],["Д",D],["О",m["О"]],["М",m["М"]],["Рес",m["Рес"]]].filter(x=>num(x[1]))}
 const bar=(name,v,cls)=>`<div class="bar ${cls}"><span class="bl">${name}</span><span class="tr"><span class="fl" style="display:block;width:${Math.max(4,v*10)}%"></span></span><span class="bv">${v}</span></div>`;
 function bars(list,top,lows){return`<div class="bars">`+list.map(([k,v])=>bar(NM[k],v,(top.includes(k)?"hi ":"")+(lows.includes(k)?"low":""))).join("")+`</div>`}
