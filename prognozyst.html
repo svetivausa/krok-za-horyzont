@@ -32,7 +32,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans
 .wrap{max-width:680px;margin:0 auto}
 h1{font:700 clamp(28px,5vw,40px)/1.05 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
 .lead{margin:0;max-width:56ch;opacity:.92}
-.stem{display:flex;align-items:center;margin-top:22px;gap:0}
+.stem{display:flex;align-items:flex-start;margin-top:22px;gap:0}
 .node{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .node::before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:4px;background:rgba(255,255,255,.28)}
 .node:first-child::before{display:none}
@@ -41,6 +41,7 @@ h1{font:700 clamp(28px,5vw,40px)/1.05 Unbounded,system-ui,sans-serif;letter-spac
 .node.done .dot{background:#cdeedd;border-color:#cdeedd}
 .node.on .dot{background:var(--acc);border-color:#fff}
 .lab{font-size:13px;opacity:.85;text-align:center;white-space:nowrap}
+.lab b{font-weight:inherit}
 main{padding:28px max(5vw,16px) 56px}
 .note{background:var(--accsoft);border-radius:10px;padding:10px 14px;margin:0 0 18px;font-size:15px}
 .q{margin:0 0 26px}
@@ -111,8 +112,8 @@ const Q=[
  {id:"goal",s:1,t:"text",q:"Опиши ціль одним-двома реченнями",h:"І як зрозуміти, що вона досягнута?"},
  {id:"scale",s:1,t:"choice",q:"Наскільки великий це крок відносно точки старту?",o:[["Помітний крок уперед",2],["Якісний стрибок, новий рівень",4],["Зміна життя, зовсім інший масштаб",10]]},
  {id:"years",s:1,t:"choice",q:{live:"За який час плануєш дійти?",retro:"Скільки часу минуло від старту до фіналу?"},o:[["До року",1],["1–2 роки",2],["3–5 років",4],["Понад 5 років",7]]},
- {id:"pi",s:1,t:"choice",q:{live:"Чи є в цій цілі щось, чого не змінять жодні твої зусилля: вік, здоров'я, закони природи, формальні правила?",retro:"Чи було в цій цілі щось, чого не змінили б жодні твої зусилля: вік, здоров'я, закони природи, формальні правила?"},h:"Люди і обставини сюди не належать: їх можна змінити або обійти.",o:{live:[["Ні, правила гри цю ціль дозволяють",10],["Є обмеження, але його можна обійти або врахувати",7],["Є серйозне обмеження, і я не знаю, чи його можна подолати",4],["Так, щось важливе тут від мене взагалі не залежить",1]],retro:[["Ні, правила гри ціль дозволяли",10],["Було обмеження, але його можна було обійти",7],["Було серйозне обмеження, і я не знав(ла), чи його можна подолати",4],["Так, щось важливе тоді від мене взагалі не залежало",1]]}},
- {id:"pi_note",s:1,t:"text",q:"Що саме?",opt:1,max:200},
+ {id:"pi",s:1,t:"choice",q:{live:"Чи є в цій цілі щось, чого не змінять жодні твої зусилля: вік, здоров'я, закони природи, формальні правила?",retro:"Чи було в цій цілі щось, чого не змінили б жодні твої зусилля: вік, здоров'я, закони природи, формальні правила?"},h:"Люди й обставини сюди не належать, про них були інші питання.",o:{live:[["Ні, правила гри цю ціль дозволяють",10],["Є обмеження, але його можна обійти або врахувати",7],["Є серйозне обмеження, і я не знаю, чи його можна подолати",4],["Так, ціль упирається в те, чого не змінити",1]],retro:[["Ні, правила гри ціль дозволяли",10],["Було обмеження, але його можна було обійти",7],["Було серйозне обмеження, і я не знав(ла), чи його можна подолати",4],["Так, ціль упиралась у те, чого не змінити",1]]}},
+ {id:"pi_note",s:1,t:"text",q:"Що саме?",opt:1,max:200,show:a=>num(a.pi)&&a.pi!==10},
  {id:"b_own",s:2,t:"choice",q:"Якби ніхто й ніколи не дізнався про результат, це все одно було б тобі потрібно?",o:[["Так, однозначно",9],["Скоріше так",7],["Скоріше ні",4],["Ні",1]]},
  {id:"b_freq",s:2,t:"choice",q:"Як часто ти думаєш про цю ціль без жодних нагадувань?",o:[["Рідко",3],["Іноді",5],["Часто",7],["Постійно",9]]},
  {id:"o_press",s:2,t:"choice",q:"Чи є хтось, хто чекає від тебе цього результату?",o:[["Ні",0],["Є, але без тиску",1],["Так, і це відчувається як тиск",2]]},
@@ -140,10 +141,16 @@ const Q=[
 const app=document.getElementById("app"),stem=document.getElementById("stem");
 let st={step:0,a:{}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const vis=q=>!q.only||q.only===st.a.mode;
+const vis=q=>(!q.only||q.only===st.a.mode)&&(!q.show||q.show(st.a));
 const qt=q=>typeof q.q==="string"?q.q:q.q[st.a.mode||"live"];
 const qo=q=>Array.isArray(q.o)?q.o:q.o[st.a.mode||"live"];
-function drawStem(){stem.innerHTML=STEPS.map((n,i)=>`<div class="node ${i<st.step?"done":i===st.step?"on":""}"><div class="dot"></div><div class="lab">${i===st.step||i===0||i===STEPS.length-1?stepName(i):"<span>"+stepName(i)+"</span>"}</div></div>`).join("")}
+function drawStem(){const last=STEPS.length-1,cur=st.step;
+ // підпис видно завжди лише під поточним кроком; «Старт» і фінал теж, якщо поточний не сусідній з ними; решта в <span>, який на телефоні прихований
+ const shown=i=>i===cur||(i===0&&cur!==1)||(i===last&&cur!==last-1);
+ stem.innerHTML=STEPS.map((n,i)=>`<div class="node ${i<cur?"done":i===cur?"on":""}"><div class="dot"></div><div class="lab">${shown(i)?`<b class="${i===cur?"cur":"edge"}">${stepName(i)}</b>`:"<span>"+stepName(i)+"</span>"}</div></div>`).join("");
+ // на вузькому екрані крайній підпис може налізти на поточний: тоді ховаємо крайній
+ const c=stem.querySelector(".lab .cur"),cr=c&&c.getBoundingClientRect();
+ if(cr)stem.querySelectorAll(".lab .edge").forEach(e=>{const r=e.getBoundingClientRect();if(r.left<cr.right+6&&r.right>cr.left-6)e.style.visibility="hidden"})}
 function qHTML(q){
  const v=st.a[q.id];let h=`<div class="q"><h3>${esc(qt(q))}</h3>${q.h?`<p class="hint">${esc(q.h)}</p>`:""}`;
  if(q.t==="choice"||q.t==="multi"){h+=`<div class="opts" role="group">`+qo(q).map(([l,val],i)=>{const on=q.t==="multi"?(v||[]).includes(val):v===val;return`<button type="button" class="opt ${q.t==="multi"?"sq":""}" data-q="${q.id}" data-i="${i}" aria-pressed="${on}"><span class="mk"></span><span>${esc(l)}</span></button>`}).join("")+`</div>`}
@@ -196,6 +203,7 @@ function model(){const a=st.a,res=a.res&&Object.keys(a.res).length===5?Object.va
  return {"Б":B===null?null:cl(B),"П":has(a.p_id,a.p_sab)?cl(a.p_id+a.p_sab):null,"Д_якість":val(a.d_q),"Д_вектор":val(a.d_v),"Д_частота":val(a.d_f),"О":val(a.o),"М":has(a.m_see,a.m_take,a.m_go)?cl((a.m_see+a.m_take+a.m_go)/3):null,"Рес":res?cl(res.reduce((x,y)=>x+y,0)):null,"стійкість":has(a.s_back,a.s_res)?cl((a.s_back+a.s_res)/2):null,"β":val(a.beta),"роки":val(a.years),"ціль_множник":val(a.scale),"Π":val(a.pi)}}
 function record(){const a=st.a;const r={v:"q5",src:SRC,created:new Date().toISOString(),mode:a.mode,sphere:a.sphere,age:a.age,goal:a.goal,answers:{...a},model:model(),extra:{тиск_ззовні:a.o_press,корекція_курсу:a.d_corr,запас:a.s_res,найбільше_бракує:a.res_most}};
  delete r.answers.email;delete r.answers.consent;
+ if(!(num(a.pi)&&a.pi!==10))delete r.answers.pi_note;
  if(a.mode==="retro")r.final={факт:a.fin,вирішальне:a.fin_key||"",ε:a.fin_eps,ε_опис:a.fin_eps_t||""};
  if(a.mode==="live"&&(a.email||"").trim())r.email=a.email.trim();return r}
 let saved=null;
@@ -204,7 +212,7 @@ const NM={"Б":"Бажання","П":"Переконання","Д":"Дії","О"
 const LACK={time:"часу",money:"грошей",skills:"навичок",people:"потрібних знайомств",energy:"сил і здоров'я"};
 const TX={
  "Б":{s:"Ключ у запалюванні був повернутий. Бажання було твоє.",w:"Ключ у запалюванні так і не повернувся. Схоже, бажання було не зовсім твоє.",n:"Ключ у запалюванні поки не повернутий. Перевір, чи це бажання справді твоє, а не чиєсь очікування.",sn:"Ключ у запалюванні повернутий. Бажання твоє, і воно справді заводить."},
- "П":{s:"Фільтр на об'єктиві був чистим: «я з тих, хто це робить». Таким людям легше не здаватися.",w:"Фільтр на об'єктиві затемнював картинку. Коли всередині звучить «це не для таких, як я», навіть правильні кроки здаються марними.",n:"Фільтр на об'єктиві затемнює картинку. Коли всередині звучить «це не для таких, як я», навіть правильні кроки здаються марними.",sn:"Фільтр на об'єктиві чистий: «я з тих, хто це робить». Таким людям легше не здаватися."},
+ "П":{s:"Фільтр на об'єктиві не затемнював картинку. Віра в себе працювала на тебе.",w:"Фільтр на об'єктиві затемнював картинку. Коли всередині звучить «це не для таких, як я», навіть правильні кроки здаються марними.",n:"Фільтр на об'єктиві затемнює картинку. Коли всередині звучить «це не для таких, як я», навіть правильні кроки здаються марними.",sn:"Фільтр на об'єктиві не затемнює картинку. Віра в себе працює на тебе."},
  "Д":{s:"Машина їхала, і саме туди, куди треба: часто, з методом і в правильному напрямку.",w:"Машина або стояла, або їхала не туди. Зайнятість ще не рух до цілі.",n:"Машина або стоїть, або їде не туди. Зайнятість ще не рух до цілі.",sn:"Машина їде туди, куди треба. Часто і з розумом."},
  "О":{s:"Люди поруч підтримували. Та сама людина в різних колективах має різну силу, і тут колектив додавав.",w:"Обставини тягнули назад. Та сама людина в іншому колективі могла б зовсім інше.",n:"Обставини тягнуть назад. Та сама людина в іншому колективі може зовсім інше.",sn:"Люди поруч підтримують. А в правильному колективі та сама людина стає сильнішою."},
  "М":{s:"Ти бачив(ла) гриби там, де інші бачать просто ліс. Шанси не приходять, їх розпізнають, і в тебе це виходило.",w:"Шанси, швидше за все, були поруч, але проходили повз. Можливості не приходять самі, їх треба навчитися помічати.",n:"Шанси, швидше за все, поруч, але проходять повз. Можливості не приходять самі, їх треба навчитися помічати.",sn:"Ти бачиш гриби там, де інші бачать просто ліс. Шанси не приходять, їх розпізнають, і в тебе це виходить."},
@@ -250,7 +258,7 @@ function renderDone(){
   if(top.length&&sorted[top.length-1][1]>=6)h+=`<h3>${a.fin===0?"Що вже було сильним":"Що тягнуло"}: ${andList(top)}</h3>`+top.map(k=>`<p>${esc(TX[k].s)}</p>`).join("");
   else if(top.length)h+=`<h3>Відносно найсильніше: ${andList(top)}</h3><p>Явних сильних сторін у тій історії не було: майже всі компоненти нижче середини. Тому навіть один підсилений компонент міг би змінити багато.</p>`;
   h+=(lows.length?`<h3>${a.fin===0?lowsH("Де застрягло","Де застрягло"):lowsH("Найслабше місце","Найслабші місця")}</h3>${lowsP}`:noLows)+rulesBlock;
-  if(a.b_own<=4)h+=`<p class="flag">Ця ціль була більше чужою, ніж твоєю. Формула рахує лише власне бажання. Тиск ззовні може тримати довго, але не завжди.</p>`;
+  if(a.b_own<=4&&!lows.includes("Б"))h+=`<p class="flag">Ця ціль була більше чужою, ніж твоєю. Формула рахує лише власне бажання. Тиск ззовні може тримати довго, але не завжди.</p>`;
   if(num(model()["П"])&&model()["П"]<=2)h+=`<p class="flag">Закон саботажу: коли фільтр у мінусі, петля крутиться назад, хоч би скільки зусиль було вкладено.</p>`;
   if(list.some(x=>x[1]<=1))h+=`<p class="flag">Закон нуля: якщо один компонент майже на нулі, він тягне вниз усе інше, бо компоненти множаться, а не додаються.</p>`;
   if(a.fin_eps==="up"||a.fin_eps==="down")h+=`<p class="flag">І ще був випадок (ε) ${a.fin_eps==="up"?"на твою користь":"проти тебе"}. Він не скасовує решту формули, але сильно зсуває результат. Випадок не обирають. Але бачити в ньому шанс можна навчитись, і це вже Можливості.</p>`;
@@ -269,6 +277,7 @@ function copyText(text){if(navigator.clipboard&&window.isSecureContext)return na
 async function share(btn){const url=location.origin+location.pathname+"?src=share";
  if(navigator.share){try{await navigator.share({title:"Прогнозист: опитувальник",text:"Розбери свою історію за Формулою результату",url})}catch(e){}return}
  try{await copyText(url);flash(btn,"Посилання скопійовано")}catch(e){flash(btn,"Не вдалося скопіювати")}}
+addEventListener("resize",()=>{clearTimeout(drawStem._t);drawStem._t=setTimeout(drawStem,150)});
 fetch("/api/prognoz?count=1").then(r=>r.ok?r.json():null).then(j=>{const n=j&&+j.count;if(n>=10){const c=document.getElementById("cnt");c.textContent="Уже зібрано історій: "+n;c.hidden=false}}).catch(()=>{});
 render();
 }
