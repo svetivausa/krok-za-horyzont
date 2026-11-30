@@ -111,6 +111,8 @@ const Q=[
  {id:"goal",s:1,t:"text",q:"Опиши ціль одним-двома реченнями",h:"І як зрозуміти, що вона досягнута?"},
  {id:"scale",s:1,t:"choice",q:"Наскільки великий це крок відносно точки старту?",o:[["Помітний крок уперед",2],["Якісний стрибок, новий рівень",4],["Зміна життя, зовсім інший масштаб",10]]},
  {id:"years",s:1,t:"choice",q:{live:"За який час плануєш дійти?",retro:"Скільки часу минуло від старту до фіналу?"},o:[["До року",1],["1–2 роки",2],["3–5 років",4],["Понад 5 років",7]]},
+ {id:"pi",s:1,t:"choice",q:{live:"Чи є в цій цілі щось, чого не змінять жодні твої зусилля: вік, здоров'я, закони природи, формальні правила?",retro:"Чи було в цій цілі щось, чого не змінили б жодні твої зусилля: вік, здоров'я, закони природи, формальні правила?"},h:"Люди і обставини сюди не належать: їх можна змінити або обійти.",o:{live:[["Ні, правила гри цю ціль дозволяють",10],["Є обмеження, але його можна обійти або врахувати",7],["Є серйозне обмеження, і я не знаю, чи його можна подолати",4],["Так, щось важливе тут від мене взагалі не залежить",1]],retro:[["Ні, правила гри ціль дозволяли",10],["Було обмеження, але його можна було обійти",7],["Було серйозне обмеження, і я не знав(-ла), чи його можна подолати",4],["Так, щось важливе тоді від мене взагалі не залежало",1]]}},
+ {id:"pi_note",s:1,t:"text",q:"Що саме?",opt:1,max:200},
  {id:"b_own",s:2,t:"choice",q:"Якби ніхто й ніколи не дізнався про результат, це все одно було б тобі потрібно?",o:[["Так, однозначно",9],["Скоріше так",7],["Скоріше ні",4],["Ні",1]]},
  {id:"b_freq",s:2,t:"choice",q:"Як часто ти думаєш про цю ціль без жодних нагадувань?",o:[["Рідко",3],["Іноді",5],["Часто",7],["Постійно",9]]},
  {id:"o_press",s:2,t:"choice",q:"Чи є хтось, хто чекає від тебе цього результату?",o:[["Ні",0],["Є, але без тиску",1],["Так, і це відчувається як тиск",2]]},
@@ -146,7 +148,7 @@ function qHTML(q){
  const v=st.a[q.id];let h=`<div class="q"><h3>${esc(qt(q))}</h3>${q.h?`<p class="hint">${esc(q.h)}</p>`:""}`;
  if(q.t==="choice"||q.t==="multi"){h+=`<div class="opts" role="group">`+qo(q).map(([l,val],i)=>{const on=q.t==="multi"?(v||[]).includes(val):v===val;return`<button type="button" class="opt ${q.t==="multi"?"sq":""}" data-q="${q.id}" data-i="${i}" aria-pressed="${on}"><span class="mk"></span><span>${esc(l)}</span></button>`}).join("")+`</div>`}
  else if(q.t==="grid"){const g=v||{};h+=`<div class="grid">`+q.rows.map(([rl,rk])=>`<div class="gr"><span class="gl">${esc(rl)}</span><div class="gc" role="group" aria-label="${esc(rl)}">`+q.cols.map(([cl,cv],i)=>`<button type="button" class="cell" data-q="${q.id}" data-r="${rk}" data-i="${i}" aria-pressed="${g[rk]===cv}">${esc(cl)}</button>`).join("")+`</div></div>`).join("")+`</div>`}
- else if(q.t==="text")h+=`<textarea id="f_${q.id}" data-q="${q.id}">${esc(v||"")}</textarea>`;
+ else if(q.t==="text")h+=`<textarea id="f_${q.id}" data-q="${q.id}"${q.max?` maxlength="${q.max}"`:""}>${esc(v||"")}</textarea>`;
  else if(q.t==="email")h+=`<input type="email" id="f_${q.id}" data-q="${q.id}" value="${esc(v||"")}" autocomplete="email">`;
  else if(q.t==="range")h+=`<div class="range"><input type="range" id="f_${q.id}" data-q="${q.id}" min="0" max="10" step="1" value="${v??5}"><span class="rv" id="rv_${q.id}">${v??"?"}</span></div>`;
  return h+`</div>`}
@@ -191,8 +193,8 @@ const has=(...xs)=>xs.every(num);
 const val=x=>num(x)?x:null;
 function model(){const a=st.a,res=a.res&&Object.keys(a.res).length===5?Object.values(a.res):null;
  const B=!num(a.b_own)?null:a.b_own<=4?a.b_own:has(a.b_freq)?(a.b_own+a.b_freq)/2:null;
- return {"Б":B===null?null:cl(B),"П":has(a.p_id,a.p_sab)?cl(a.p_id+a.p_sab):null,"Д_якість":val(a.d_q),"Д_вектор":val(a.d_v),"Д_частота":val(a.d_f),"О":val(a.o),"М":has(a.m_see,a.m_take,a.m_go)?cl((a.m_see+a.m_take+a.m_go)/3):null,"Рес":res?cl(res.reduce((x,y)=>x+y,0)):null,"стійкість":has(a.s_back,a.s_res)?cl((a.s_back+a.s_res)/2):null,"β":val(a.beta),"роки":val(a.years),"ціль_множник":val(a.scale)}}
-function record(){const a=st.a;const r={v:"q4",src:SRC,created:new Date().toISOString(),mode:a.mode,sphere:a.sphere,age:a.age,goal:a.goal,answers:{...a},model:model(),extra:{тиск_ззовні:a.o_press,корекція_курсу:a.d_corr,запас:a.s_res,найбільше_бракує:a.res_most}};
+ return {"Б":B===null?null:cl(B),"П":has(a.p_id,a.p_sab)?cl(a.p_id+a.p_sab):null,"Д_якість":val(a.d_q),"Д_вектор":val(a.d_v),"Д_частота":val(a.d_f),"О":val(a.o),"М":has(a.m_see,a.m_take,a.m_go)?cl((a.m_see+a.m_take+a.m_go)/3):null,"Рес":res?cl(res.reduce((x,y)=>x+y,0)):null,"стійкість":has(a.s_back,a.s_res)?cl((a.s_back+a.s_res)/2):null,"β":val(a.beta),"роки":val(a.years),"ціль_множник":val(a.scale),"Π":val(a.pi)}}
+function record(){const a=st.a;const r={v:"q5",src:SRC,created:new Date().toISOString(),mode:a.mode,sphere:a.sphere,age:a.age,goal:a.goal,answers:{...a},model:model(),extra:{тиск_ззовні:a.o_press,корекція_курсу:a.d_corr,запас:a.s_res,найбільше_бракує:a.res_most}};
  delete r.answers.email;delete r.answers.consent;
  if(a.mode==="retro")r.final={факт:a.fin,вирішальне:a.fin_key||"",ε:a.fin_eps,ε_опис:a.fin_eps_t||""};
  if(a.mode==="live"&&(a.email||"").trim())r.email=a.email.trim();return r}
@@ -238,6 +240,7 @@ function renderDone(){
  // з текстом лише два найсильніші, решта одним рядком
  const strong2=strong.slice(0,2),strongRest=strong.slice(2);
  const strongNow=strong.length?`<h3>Що вже працює: ${andList(strong2)}</h3>`+strong2.map(k=>`<p>${esc(TX[k].sn)}</p>`).join("")+(strongRest.length?`<p>Також сильні: ${andList(strongRest)}.</p>`:""):"";
+ const piV=model()["Π"],rulesBlock=num(piV)&&piV<=4?`<h3>Правила гри</h3><p>${now?"Частина цієї цілі впирається в те, чого зусиллям не змінити. Це не вирок. Варто перевірити, чи можна так переформулювати ціль, щоб вона опинилась у межах правил.":"Частина цієї цілі впиралась у те, чого зусиллям не змінити. Тоді результат залежав не лише від тебе, і це варто знати, оцінюючи себе."}</p>`:"";
  const noLows=`<h3>Слабких місць не видно</h3><p>${now?"Усі компоненти сильні. Якщо результату ще немає, швидше за все, йому просто треба більше часу. Як бамбуку, що роками росте під землею.":"Усі компоненти були сильними. Схоже, тут вирішили випадок (ε) або час. Іноді результату просто треба більше часу, як бамбуку, що роками росте під землею."}</p>`;
  let h=`<div class="done">`;
  if(a.mode==="retro"){
@@ -245,7 +248,7 @@ function renderDone(){
   h+=`<h2>${head}</h2>`+bars(list,top,lows)+`<div class="verdict">`;
   if(top.length&&sorted[top.length-1][1]>=6)h+=`<h3>${a.fin===0?"Що вже було сильним":"Що тягнуло"}: ${andList(top)}</h3>`+top.map(k=>`<p>${esc(TX[k].s)}</p>`).join("");
   else if(top.length)h+=`<h3>Відносно найсильніше: ${andList(top)}</h3><p>Явних сильних сторін у тій історії не було: майже всі компоненти нижче середини. Тому навіть один підсилений компонент міг би змінити багато.</p>`;
-  h+=lows.length?`<h3>${a.fin===0?lowsH("Де застрягло","Де застрягло"):lowsH("Найслабше місце","Найслабші місця")}</h3>${lowsP}`:noLows;
+  h+=(lows.length?`<h3>${a.fin===0?lowsH("Де застрягло","Де застрягло"):lowsH("Найслабше місце","Найслабші місця")}</h3>${lowsP}`:noLows)+rulesBlock;
   if(a.b_own<=4)h+=`<p class="flag">Ця ціль була більше чужою, ніж твоєю. Формула рахує лише власне бажання. Тиск ззовні може тримати довго, але не завжди.</p>`;
   if(num(model()["П"])&&model()["П"]<=2)h+=`<p class="flag">Закон саботажу: коли фільтр у мінусі, петля крутиться назад, хоч би скільки зусиль було вкладено.</p>`;
   if(list.some(x=>x[1]<=1))h+=`<p class="flag">Закон нуля: якщо один компонент майже на нулі, він тягне вниз усе інше, бо компоненти множаться, а не додаються.</p>`;
@@ -253,7 +256,7 @@ function renderDone(){
   h+=`<p>П'ять із семи компонентів у твоїх руках. Це Бажання, Переконання, Дії, Можливості і Ресурси. Наступну історію можна зібрати інакше.</p><p class="small">Це розбір за моделлю Формули результату, а не діагноз.</p></div>`+betaRow();
   h+=`<div class="nav" style="justify-content:flex-start"><button class="btn main" id="live">Розібрати поточну ціль</button><button class="btn" id="share">Поділитися опитувальником</button><button class="btn" id="again">Ще одна історія</button></div>`;
  } else {
-  h+=`<h2>Дякую. Ось твоя карта зараз.</h2>`+bars(list,top,lows)+`<div class="verdict">${strongNow}${lows.length?`<h3>${lowsH("Найслабше місце","Найслабші місця")}</h3>${lowsP}<p>Саме тут навіть невеликий крок дає найбільше, бо компоненти множаться.</p>`:noLows}</div>`+betaRow();
+  h+=`<h2>Дякую. Ось твоя карта зараз.</h2>`+bars(list,top,lows)+`<div class="verdict">${strongNow}${lows.length?`<h3>${lowsH("Найслабше місце","Найслабші місця")}</h3>${lowsP}<p>Саме тут навіть невеликий крок дає найбільше, бо компоненти множаться.</p>`:noLows}${rulesBlock}</div>`+betaRow();
   h+=`<p class="small">Через 6 і 12 місяців прийде одне коротке питання на пошту. А через рік покажемо, що модель прогнозувала на старті, і порівняємо з тим, що вийшло.</p>`;
   h+=`<div class="nav" style="justify-content:flex-start"><button class="btn main" id="share">Поділитися опитувальником</button><button class="btn" id="again">Розібрати завершену історію</button></div>`;
  }
