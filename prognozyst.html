@@ -240,8 +240,8 @@ function renderDone(){
  const ok=saved==="ok";
  if(!ok){app.innerHTML=`<div class="done"><h2>Не вдалося зберегти.</h2><p>Перевір інтернет і спробуй ще раз. Відповіді нікуди не зникли.</p><div class="nav" style="justify-content:flex-start"><button class="btn main" id="retry">Спробувати ще раз</button></div></div>`;return}
   const a=st.a,list=comps(),minV=Math.min(...list.map(x=>x[1]));
- // найнижчі: усі з мінімальною оцінкою, Переконання першими (закон саботажу); червоні лише при оцінці ≤ 4
- const lows=list.length?list.filter(x=>x[1]===minV).map(x=>x[0]).sort((x,y)=>(y==="П")-(x==="П")):[];
+ // найнижча 8+: «Слабких місць не видно»; 5–7: простір для росту; ≤ 4: найслабше місце (червоне). При рівних усі, Переконання першими (закон саботажу)
+ const lows=list.length&&minV<8?list.filter(x=>x[1]===minV).map(x=>x[0]).sort((x,y)=>(y==="П")-(x==="П")):[];
  const sorted=list.filter(x=>!lows.includes(x[0])).sort((x,y)=>y[1]-x[1]||list.indexOf(x)-list.indexOf(y));
  const second=sorted.length>1?sorted[1][1]:sorted.length?sorted[0][1]:0,top=sorted.filter(x=>x[1]>=second).slice(0,3).map(x=>x[0]);
  const now=a.mode==="live",wtxt=k=>esc((now?TX[k].n:TX[k].w)+(k==="Рес"?lackLine(now):""));
