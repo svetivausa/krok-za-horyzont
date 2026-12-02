@@ -6,6 +6,7 @@
 const SUPABASE_URL = 'https://qqxcxsxmoelcmyletirl.supabase.co';
 const ML = 'https://connect.mailerlite.com/api';
 const ML_GROUP = 'Прогнозист';
+const ML_AUTOMATION = 'Прогнозист: звірка'; // листи-звірки через 6 і 12 місяців
 const ML_FIELDS = [
   { key: 'prognoz_goal', type: 'text' },
   { key: 'prognoz_date', type: 'date' },
@@ -200,5 +201,19 @@ async function addToMailerLite(email, fields) {
   if (!group) group = (await call('/groups', { method: 'POST', body: JSON.stringify({ name: ML_GROUP }) })).data;
 
   // підписник: створюється або оновлюється, група додається до наявних
-  await call('/subscribers', { method: 'POST', body: JSON.stringify({ email, fields, groups: [group.id] }) });
+  const sub = await call('/subscribers', { method: 'POST', body: JSON.stringify({ email, fields, groups: [group.id] }) });
+
+  // Як у subscribe.js: приєднання до групи через API не запускає тригер автоматизації,
+  // тому записуємо людину в активні автоматизації «Прогнозист: звірка…» примусово.
+  const subscriberId = sub?.data?.id;
+  if (subscriberId) {
+    const autos = await call('/automations?limit=50');
+    for (const a of (autos.data || []).filter(a => a.name.startsWith(ML_AUTOMATION) && a.status === 'active')) {
+      try {
+        await call(`/automations/${a.id}/enroll`, { method: 'POST', body: JSON.stringify({ subscribers: [subscriberId] }) });
+      } catch (e) {
+        console.error('prognoz: enroll failed', a.name, e.message); // наприклад, людина вже в автоматизації
+      }
+    }
+  }
 }
