@@ -54,18 +54,21 @@ export default async function handler(req, res) {
     const subData = await subRes.json();
     const subscriberId = subData.data?.id;
 
-    // Примусово запускаємо автоматизацію — joins group через API не тригерить її автоматично
+    // Підстраховка: якщо тригер групи не спрацює, додаємо в автоматизацію самі
     const isFormula = type.startsWith('formula-') && !type.startsWith('formula-application-');
     const isIntuitionEn = lang === 'en' && groupName.startsWith('Intuition EN');
     if (subscriberId && (isFormula || isIntuitionEn)) {
-      const autoRes = await fetch('https://connect.mailerlite.com/api/automations?limit=50', { headers });
+      // API: активні автоматизації позначені полем enabled, додавання за email через /add-subscribers.
+      // Тих, хто вже в автоматизації (наприклад, завдяки тригеру групи), MailerLite пропускає.
+      const autoRes = await fetch(`https://connect.mailerlite.com/api/automations?limit=50&filter[enabled]=true&filter[name]=${encodeURIComponent(groupName)}`, { headers });
       const autoData = await autoRes.json();
-      const automation = autoData.data?.find(a => a.name === groupName && a.status === 'active');
+      const automation = autoData.data?.find(a => a.name === groupName && a.enabled);
       if (automation) {
-        await fetch(`https://connect.mailerlite.com/api/automations/${automation.id}/enroll`, {
+        const addRes = await fetch(`https://connect.mailerlite.com/api/automations/${automation.id}/add-subscribers`, {
           method: 'POST', headers,
-          body: JSON.stringify({ subscribers: [subscriberId] })
+          body: JSON.stringify({ emails: [email] })
         });
+        if (!addRes.ok) console.error('subscribe: add to automation', groupName, addRes.status, await addRes.text());
       }
     }
 
