@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Filter Mirror | Beyond the Horizon</title>
+<link rel="canonical" href="https://www.svitlana-slipchenko.pp.ua/en/dzerkalo-filtra.html">
+<link rel="alternate" hreflang="uk" href="https://www.svitlana-slipchenko.pp.ua/dzerkalo-filtra.html">
+<link rel="alternate" hreflang="en" href="https://www.svitlana-slipchenko.pp.ua/en/dzerkalo-filtra.html">
+<link rel="alternate" hreflang="x-default" href="https://www.svitlana-slipchenko.pp.ua/dzerkalo-filtra.html">
+<meta name="description" content="What you think about yourself colours everything you see. Take a look at the filter on your lens.">
+<style>
+  :root {
+    --brown: #2C1A0E;
+    --cream: #F5EFE6;
+    --terra: #B85042;
+    --terra-light: #D4695A;
+    --gold: #C9A84C;
+    --gold-light: #E2C070;
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-body: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+
+  * { margin: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--brown);
+    color: var(--cream);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* */
+  body::before {
+    content: "";
+    position: fixed;
+    top: -15%;
+    left: -25%;
+    width: 70%;
+    height: 90%;
+    background: radial-gradient(ellipse, rgba(201, 168, 76, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    bottom: -20%;
+    right: -20%;
+    width: 65%;
+    height: 90%;
+    background: radial-gradient(ellipse, rgba(184, 80, 66, 0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; }
+
+  .wrap {
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 22px;
+    padding-right: 22px;
+    padding-top: 48px;
+    padding-bottom: 64px;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-align: center;
+    color: var(--cream);
+  }
+  h1 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .gold-line {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 16px;
+    margin-bottom: 16px;
+    border-radius: 2px;
+  }
+
+  .sub {
+    text-align: center;
+    font-size: 1rem;
+    color: rgba(245, 239, 230, 0.75);
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .input-block {
+    margin-top: 32px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 104px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    padding-left: 18px;
+    padding-right: 18px;
+    font-size: 16px; /* */
+    font-family: inherit;
+    line-height: 1.55;
+    color: var(--cream);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.035));
+    border: 1px solid rgba(201, 168, 76, 0.28);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 40px rgba(0, 0, 0, 0.18);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  textarea:focus {
+    border-color: rgba(201, 168, 76, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 3px rgba(201, 168, 76, 0.1);
+  }
+  textarea::placeholder { color: rgba(245, 239, 230, 0.4); }
+
+  .btn {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding-top: 15px;
+    padding-bottom: 15px;
+    font-size: 1.05rem;
+    font-family: inherit;
+    font-weight: 700;
+    color: var(--brown);
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 22px rgba(201, 168, 76, 0.25);
+    transition: filter 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+  .btn:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 28px rgba(201, 168, 76, 0.35); }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .honest {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    text-align: center;
+    color: rgba(245, 239, 230, 0.5);
+  }
+
+  /* */
+  #loading {
+    display: none;
+    text-align: center;
+    margin-top: 44px;
+  }
+  .mirror-dot {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 18px;
+    background: radial-gradient(circle at 35% 30%, rgba(226, 192, 112, 0.85), rgba(184, 80, 66, 0.4));
+    box-shadow: 0 0 34px rgba(201, 168, 76, 0.35);
+    animation: breathe 2.2s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.18); opacity: 1; }
+  }
+  #loading p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: rgba(245, 239, 230, 0.6);
+  }
+
+  /* */
+  #result { display: none; margin-top: 40px; }
+
+  /* */
+  .card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.028));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    padding-top: 22px;
+    padding-bottom: 22px;
+    padding-left: 22px;
+    padding-right: 22px;
+    margin-top: 18px;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: rise 0.6s ease forwards;
+  }
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.45s; }
+  .card:nth-child(3) { animation-delay: 0.8s; }
+  @keyframes rise {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* */
+  .card:nth-child(2) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.014));
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow: none;
+  }
+  .card:nth-child(2) .card-label { color: rgba(212, 105, 90, 0.72); }
+
+  .card-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terra-light);
+    margin-bottom: 10px;
+  }
+
+  .card-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: rgba(245, 239, 230, 0.88);
+  }
+
+  /* */
+  .card.keyframe {
+    background: linear-gradient(180deg, rgba(201, 168, 76, 0.13), rgba(201, 168, 76, 0.05));
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 0 60px rgba(201, 168, 76, 0.22), inset 0 1px 0 rgba(226, 192, 112, 0.45), inset 0 0 40px rgba(201, 168, 76, 0.05);
+  }
+  .card.keyframe .card-label { color: var(--gold-light); }
+  .card.keyframe .card-text {
+    font-family: var(--font-display);
+    font-size: 1.14rem;
+    color: rgba(245, 239, 230, 0.96);
+  }
+
+  /* */
+  #bridge {
+    display: none;
+    margin-top: 40px;
+    text-align: center;
+    opacity: 0;
+    animation: rise 0.6s ease 1.3s forwards;
+  }
+  #bridge p {
+    font-size: 1rem;
+    color: rgba(245, 239, 230, 0.8);
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cta {
+    display: inline-block;
+    margin-top: 20px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    padding-left: 32px;
+    padding-right: 32px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--terra);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .cta:hover { background: var(--terra-light); transform: translateY(-1px); }
+  .cta:active { transform: scale(0.97); }
+
+  .again {
+    display: inline-block;
+    margin-top: 22px;
+    font-size: 0.88rem;
+    color: rgba(245, 239, 230, 0.5);
+    background: none;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  #error {
+    display: none;
+    margin-top: 28px;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--terra-light);
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>The <em>Filter</em> Mirror</h1>
+  <div class="gold-line"></div>
+  <p class="sub">What you think about yourself colours everything you see. Take a look at the filter on your lens.</p>
+
+  <div class="input-block" id="inputBlock">
+    <textarea id="belief" maxlength="300" rows="4"
+      placeholder="Write down one thought about yourself that keeps coming back. For example: it won't work out for me anyway."></textarea>
+    <button class="btn" id="lookBtn" disabled>Look in the mirror</button>
+    <p class="honest">This isn't a diagnosis or therapy. It's a mirror to help you see your filter.</p>
+  </div>
+
+  <div id="loading">
+    <div class="mirror-dot"></div>
+    <p>looking into your filter...</p>
+  </div>
+
+  <div id="error"></div>
+
+  <div id="result"></div>
+
+  <div id="bridge">
+    <p>That was one filter. You have more, and not all of them are easy to spot. In the Results Formula this is Beliefs: the part that quietly decides what you're even able to see. Want to look at all your filters?</p>
+    <a class="cta" id="quizLink" href="#">Take the 7-minute test →</a>
+    <br>
+    <button class="again" id="againBtn">look at another belief</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+const QUIZ_URL = "/en/quiz-formula-rezultatu.html";
+// ============================================================
+
+const beliefEl = document.getElementById("belief");
+const lookBtn = document.getElementById("lookBtn");
+const inputBlock = document.getElementById("inputBlock");
+const loadingEl = document.getElementById("loading");
+const resultEl = document.getElementById("result");
+const bridgeEl = document.getElementById("bridge");
+const errorEl = document.getElementById("error");
+
+document.getElementById("quizLink").href = QUIZ_URL;
+
+beliefEl.addEventListener("input", () => {
+  lookBtn.disabled = beliefEl.value.trim().length === 0;
+});
+
+lookBtn.addEventListener("click", lookInMirror);
+
+document.getElementById("againBtn").addEventListener("click", () => {
+  resultEl.style.display = "none";
+  resultEl.innerHTML = "";
+  bridgeEl.style.display = "none";
+  errorEl.style.display = "none";
+  inputBlock.style.display = "block";
+  beliefEl.value = "";
+  lookBtn.disabled = true;
+  beliefEl.focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+async function lookInMirror() {
+  const belief = beliefEl.value.trim();
+  if (!belief) return;
+
+  inputBlock.style.display = "none";
+  errorEl.style.display = "none";
+  loadingEl.style.display = "block";
+
+  try {
+    const res = await fetch("/api/dzerkalo", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ belief, lang: 'en' })
+    });
+
+    if (!res.ok) throw new Error("API " + res.status);
+    const data = await res.json();
+    const text = (data.text || "").trim();
+
+    if (!text) throw new Error("empty");
+
+    loadingEl.style.display = "none";
+    renderResult(text);
+  } catch (e) {
+    loadingEl.style.display = "none";
+    inputBlock.style.display = "block";
+    showError("The mirror isn't responding right now. Please try again in a minute.");
+  }
+}
+
+function showError(msg) {
+  errorEl.textContent = msg;
+  errorEl.style.display = "block";
+}
+
+function renderResult(text) {
+  const filter = extract(text, "[FILTER]", "[HIDES]");
+  const hides = extract(text, "[HIDES]", "[REFRAME]");
+  const reframe = extract(text, "[REFRAME]", null);
+
+  resultEl.innerHTML = "";
+
+  if (filter && hides && reframe) {
+    resultEl.innerHTML =
+      card("Your filter", filter, false) +
+      card("What the filter hides", hides, false) +
+      card("Same frame, different filter", reframe, true);
+    resultEl.style.display = "block";
+    bridgeEl.style.display = "block";
+  } else {
+    resultEl.innerHTML = card("Mirror", text, false);
+    resultEl.style.display = "block";
+    bridgeEl.style.display = "none";
+  }
+
+  resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function extract(text, startMark, endMark) {
+  const i = text.indexOf(startMark);
+  if (i === -1) return null;
+  const from = i + startMark.length;
+  const to = endMark ? text.indexOf(endMark, from) : text.length;
+  if (endMark && to === -1) return text.slice(from).trim();
+  return text.slice(from, to).trim();
+}
+
+function card(label, body, isKey) {
+  return '<div class="card' + (isKey ? ' keyframe' : '') + '">' +
+    '<div class="card-label">' + esc(label) + '</div>' +
+    '<div class="card-text">' + esc(body) + '</div>' +
+    '</div>';
+}
+</script>
+</body>
+</html>
