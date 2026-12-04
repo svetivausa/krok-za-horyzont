@@ -203,16 +203,17 @@ async function addToMailerLite(email, fields) {
   // підписник: створюється або оновлюється, група додається до наявних
   const sub = await call('/subscribers', { method: 'POST', body: JSON.stringify({ email, fields, groups: [group.id] }) });
 
-  // Як у subscribe.js: приєднання до групи через API не запускає тригер автоматизації,
-  // тому записуємо людину в активні автоматизації «Прогнозист: звірка…» примусово.
-  const subscriberId = sub?.data?.id;
-  if (subscriberId) {
-    const autos = await call('/automations?limit=50');
-    for (const a of (autos.data || []).filter(a => a.name.startsWith(ML_AUTOMATION) && a.status === 'active')) {
+  // Підстраховка: тригер «приєднався до групи» спрацьовує й від API (перевірено 2026-12-04),
+  // але якщо ні, додаємо людину в увімкнені автоматизації «Прогнозист: звірка…» самі.
+  // Шукаємо увімкнені автоматизації за назвою і додаємо людину за email
+  // (POST /automations/{id}/add-subscribers; ті, хто вже в автоматизації, пропускаються).
+  if (sub?.data?.id) {
+    const autos = await call(`/automations?limit=50&filter[enabled]=true&filter[name]=${encodeURIComponent(ML_AUTOMATION)}`);
+    for (const a of (autos.data || []).filter(a => a.name.startsWith(ML_AUTOMATION) && a.enabled)) {
       try {
-        await call(`/automations/${a.id}/enroll`, { method: 'POST', body: JSON.stringify({ subscribers: [subscriberId] }) });
+        await call(`/automations/${a.id}/add-subscribers`, { method: 'POST', body: JSON.stringify({ emails: [email] }) });
       } catch (e) {
-        console.error('prognoz: enroll failed', a.name, e.message); // наприклад, людина вже в автоматизації
+        console.error('prognoz: add to automation failed', a.name, e.message);
       }
     }
   }
