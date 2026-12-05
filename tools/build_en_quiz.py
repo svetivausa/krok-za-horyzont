@@ -13,11 +13,11 @@ PAIRS = [
 ('content="тест, формула результату, слабка компонента, самодіагностика, психологія, Світлана Сліпченко"',
  'content="test, results formula, weak component, self-assessment, psychology, Svitlana Slipchenko"'),
 ('<meta name="author" content="Світлана Сліпченко">', '<meta name="author" content="Svitlana Slipchenko">'),
-('<link rel="canonical" href="https://www.svitlana-slipchenko.pp.ua/quiz-formula-rezultatu.html">',
+('<link rel="canonical" href="https://www.svitlana-slipchenko.pp.ua/quiz-formula-rezultatu">',
  head('quiz-formula-rezultatu.html', 'quiz-formula-rezultatu.html')),
 ('<meta property="og:locale" content="uk_UA">', '<meta property="og:locale" content="en_US">'),
 ('<meta property="og:site_name" content="Крок за горизонт">', '<meta property="og:site_name" content="Beyond the Horizon">'),
-('<meta property="og:url" content="https://www.svitlana-slipchenko.pp.ua/quiz-formula-rezultatu.html">',
+('<meta property="og:url" content="https://www.svitlana-slipchenko.pp.ua/quiz-formula-rezultatu">',
  '<meta property="og:url" content="https://www.svitlana-slipchenko.pp.ua/en/quiz-formula-rezultatu.html">'),
 ('<meta property="og:title" content="Тест: Знайди свою слабку компоненту">', '<meta property="og:title" content="Test: Find your weak component">'),
 ('<meta name="twitter:title" content="Тест: Знайди свою слабку компоненту">', '<meta name="twitter:title" content="Test: Find your weak component">'),
@@ -293,8 +293,8 @@ def post(out):
     out = out.replace('<div class="comp-letter">${block.letter}</div>', '<div class="comp-letter">' + small + '</div>')
     out = out.replace("dot.textContent = block.letter;", "dot.textContent = block.letter;\n    if (block.letter.length > 2) dot.style.fontSize = '.62em';")
     assert out.count(small) == 2
-    return (out.replace('https://www.svitlana-slipchenko.pp.ua/quiz-formula-rezultatu\'', 'https://www.svitlana-slipchenko.pp.ua/en/quiz-formula-rezultatu.html\'')
-               .replace('https%3A%2F%2Fwww.svitlana-slipchenko.pp.ua%2Fquiz-formula-rezultatu&', 'https%3A%2F%2Fwww.svitlana-slipchenko.pp.ua%2Fen%2Fquiz-formula-rezultatu.html&')
-               .replace("encodeURIComponent('https://www.svitlana-slipchenko.pp.ua/quiz-formula-rezultatu')", "encodeURIComponent('https://www.svitlana-slipchenko.pp.ua/en/quiz-formula-rezultatu.html')"))
+    return (out.replace('https://www.svitlana-slipchenko.pp.ua/quiz-formula-rezultatu\'', 'https://www.svitlana-slipchenko.pp.ua/en/quiz-formula-rezultatu\'')
+               .replace('https%3A%2F%2Fwww.svitlana-slipchenko.pp.ua%2Fquiz-formula-rezultatu&', 'https%3A%2F%2Fwww.svitlana-slipchenko.pp.ua%2Fen%2Fquiz-formula-rezultatu&')
+               .replace("encodeURIComponent('https://www.svitlana-slipchenko.pp.ua/quiz-formula-rezultatu')", "encodeURIComponent('https://www.svitlana-slipchenko.pp.ua/en/quiz-formula-rezultatu')"))
 
 build('quiz-formula-rezultatu.html', 'quiz-formula-rezultatu.html', PAIRS, post)

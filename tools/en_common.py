@@ -24,6 +24,7 @@ def build(src_name, dst_name, pairs, post=None):
     out = re.sub(r'(?m)^\s*//[^\n]*' + CYR + r'[^\n]*\n', '', out)
     out = re.sub(r'(?<=[\s;{},])//[^\n]*' + CYR + r'[^\n]*$', '', out, flags=re.M)
     out = re.sub(r'<!--[^>]*' + CYR + r'[^>]*-->', '', out)
+    out = clean_head(out)
     if missing:
         print('NOT FOUND in', src_name, *missing, sep='\n  ')
         sys.exit(1)
@@ -43,3 +44,16 @@ def head(ua_path, en_path):
             f'<link rel="alternate" hreflang="uk" href="{base}{ua_path}">\n'
             f'<link rel="alternate" hreflang="en" href="{base}en/{en_path}">\n'
             f'<link rel="alternate" hreflang="x-default" href="{base}{ua_path}">')
+
+
+HOST = 'https://www.svitlana-slipchenko.pp.ua/'
+_LINE = re.compile(r'(<link rel="(?:canonical|alternate)"[^>]*href="|<meta property="og:url" content=")(' + re.escape(HOST) + r'[^"]*)"')
+
+
+def clean_head(out):
+    """One address format for the whole site: canonical, hreflang and og:url without .html
+    (both forms are served via rewrites in vercel.json)."""
+    def clean(u):
+        u = re.sub(r'(^|/)index\.html$', r'\1', u)
+        return re.sub(r'\.html$', '', u)
+    return _LINE.sub(lambda m: m.group(1) + clean(m.group(2)) + '"', out)

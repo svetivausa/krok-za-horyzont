@@ -1,20 +1,12 @@
 {
   "rewrites": [
-    { "source": "/formula-rezultatu-sales", "destination": "/formula-rezultatu-sales.html" },
-    { "source": "/formula-program", "destination": "/formula-program.html" },
-    { "source": "/formula-rezultata", "destination": "/formula-rezultata.html" },
-    { "source": "/metodychka-beta", "destination": "/metodychka-beta.html" },
-    { "source": "/metodychka-b", "destination": "/metodychka-b.html" },
-    { "source": "/metodychka-p", "destination": "/metodychka-p.html" },
-    { "source": "/metodychka-d", "destination": "/metodychka-d.html" },
-    { "source": "/metodychka-o", "destination": "/metodychka-o.html" },
-    { "source": "/metodychka-m", "destination": "/metodychka-m.html" },
-    { "source": "/metodychka-res", "destination": "/metodychka-res.html" },
-    { "source": "/bambuk-treker", "destination": "/bambuk-treker.html" },
-    { "source": "/dzerkalo-filtra", "destination": "/dzerkalo-filtra.html" },
-    { "source": "/en/dzerkalo-filtra", "destination": "/en/dzerkalo-filtra.html" },
-    { "source": "/quiz-formula-rezultatu", "destination": "/quiz-formula-rezultatu.html" },
-    { "source": "/vhid", "destination": "/vhid.html" },
-    { "source": "/prognozyst", "destination": "/prognozyst.html" }
+    {
+      "source": "/:page([a-z0-9-]+)",
+      "destination": "/:page.html"
+    },
+    {
+      "source": "/en/:page([a-z0-9-]+)",
+      "destination": "/en/:page.html"
+    }
   ]
 }
