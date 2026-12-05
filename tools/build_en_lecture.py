@@ -30,6 +30,8 @@ PAIRS = [
 ('    ">Невірний код. Перевір і спробуй ще раз.</p>', '    ">Wrong code. Check it and try again.</p>'),
 ('">Немає коду? <a href="/formula-rezultatu-sales" style="color:#C9A84C; text-decoration:none;">Дізнатися про програму →</a></p>',
  '">No code? <a href="/en/formula-rezultatu-sales.html" style="color:#C9A84C; text-decoration:none;">Learn about the program →</a></p>'),
+('"headline":"Формула результату","inLanguage":"uk","author":{"@type":"Person","name":"Світлана Сліпченко"}',
+ '"headline":"The Results Formula","inLanguage":"en","author":{"@type":"Person","name":"Svitlana Slipchenko"}'),
 ]
 
 build('formula-rezultata.html', 'formula-rezultata.html', PAIRS)
