@@ -21,7 +21,7 @@ PAIRS = [
 (UA_BODY, EN_BODY),
 ('<html lang="uk">', '<html lang="en">'),
 ('<title>Формула результату · Крок за горизонт</title>',
- '<title>The Results Formula · Beyond the Horizon</title>\n<meta name="robots" content="noindex">\n' + head('formula-rezultata.html', 'formula-rezultata.html')),
+ '<title>The Results Formula · Beyond the Horizon</title>\n' + head('formula-rezultata.html', 'formula-rezultata.html')),
 ('    ">Формула результату</div>', '    ">The Results Formula</div>'),
 ('">Цей матеріал відкривається за кодом доступу.<br>Введи код, який надійшов після оплати.</p>',
  '">This material opens with an access code.<br>Enter the code you received after payment.</p>'),

@@ -24,7 +24,7 @@ def nav(src, glyph_ua, glyph_en, title_ua, title_en, sub_ua, sub_en):
 
 PAIRS = [
 ('<html lang="uk">', '<html lang="en">'),
-('<title>Формула результату · Програма</title>', '<title>The Results Formula · Program</title>\n<meta name="robots" content="noindex">\n' + head('formula-program.html', 'formula-program.html')),
+('<title>Формула результату · Програма</title>', '<title>The Results Formula · Program</title>\n' + head('formula-program.html', 'formula-program.html')),
 ('grid-template-columns: repeat(3, 1fr);', 'grid-template-columns: repeat(2, 1fr);'),
 (PROV, ''),
 ('<div class="gate-logo">Формула результату</div>', '<div class="gate-logo">The Results Formula</div>'),

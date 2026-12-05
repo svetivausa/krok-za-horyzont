@@ -51,7 +51,7 @@ def build_one(x):
         (ua_body, en_body),
         ('<html lang="uk">', '<html lang="en">'),
         (f'<title>{title_ua}</title>',
-         f'<title>{en_title}</title>\n<meta name="robots" content="noindex">\n' + head(name, name)),
+         f'<title>{en_title}</title>\n' + head(name, name)),
         ('    ">Формула результату</div>', '    ">The Results Formula</div>'),
         ('">Цей матеріал відкривається за кодом доступу.<br>Введи код, який надійшов після оплати.</p>',
          '">This material opens with an access code.<br>Enter the code you received after payment.</p>'),

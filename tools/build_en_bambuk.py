@@ -18,7 +18,7 @@ GATE = [
 BAMBUK = GATE + [
     ('<html lang="uk">', '<html lang="en">'),
     ('<title>Бамбук · Крок за горизонт</title>',
-     '<title>Bamboo · Beyond the Horizon</title>\n<meta name="robots" content="noindex">\n' + head('bambuk-treker.html', 'bambuk-treker.html')),
+     '<title>Bamboo · Beyond the Horizon</title>\n' + head('bambuk-treker.html', 'bambuk-treker.html')),
     ('<div class="series">Крок за горизонт · Трекер</div>', '<div class="series">Beyond the Horizon · Tracker</div>'),
     ('<h1 class="title">Бамбук</h1>', '<h1 class="title">Bamboo</h1>'),
     ('<p class="subtitle">твоя петля результату. День за днем.</p>', '<p class="subtitle">your results loop. Day by day.</p>'),
