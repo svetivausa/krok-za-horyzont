@@ -415,7 +415,7 @@ function update(){
  const k=S.kAge;
  if(k===''){$('kBig').textContent='?';$('kTxt').textContent='Якщо дітей немає, впиши вік племінника, хрещениці, учня. Того, кому ти важлива.'}
  else if(k<18){$('kBig').textContent=nf(18-k,0);$('kTxt').textContent=`${pl(18-k,['Літо','Літа','Літ'])}, поки дитина живе з тобою. Потім вона піде у своє життя, і ці канікули вже не перенесеш на потім.`}
- else{$('kBig').textContent='доросла';$('kTxt').textContent='Тепер ваш час рахується не літами, а зустрічами.'}
+ else{$('kBig').textContent='18+';$('kTxt').textContent='Дитина вже доросла. Тепер ваш час рахується не літами, а зустрічами.'}
  const bn=Math.round((+S.bYr||0)*d.R);$('bBig').textContent=nf(bn,0);
  $('bTxt').textContent=`Із понад ста мільйонів книжок світу. Тож нудну можна закривати без жодної провини. Твої ${nf(bn,0)} місць дорожчі.`;
  const L=LV[S.lvl],hrs=d.free*8766,sn=Math.floor(hrs*.25/L[0]);
