@@ -297,7 +297,7 @@ C.forEach(([k])=>{const i=$('c_'+k);i.addEventListener('input',()=>{S[k]=+i.valu
 
 function calc(){
  const a=S.age,H=Math.max(S.H,a+1),E=Math.max(H-S.F,0),R=Math.max(0,E-a);
- const sleep=R*S.sleep/24,wy=Math.max(0,Math.min(S.retire,E)-a),work=wy*S.work*5/168;
+ const sleep=R*S.sleep/24,wy=R,work=wy*S.work*5/168;
  const screen=R*S.screen/24,chores=R*S.chores/24,free=Math.max(0,R-sleep-work-screen-chores);
  return{a,H,E,R,sleep,work,screen,chores,free,frailLeft:Math.max(0,H-Math.max(a,E))};
 }
@@ -401,7 +401,7 @@ function update(){
  $('bigR').textContent=yrs(d.R);
  $('bigSub').textContent=d.frailLeft>0?`І ще близько ${yrs(d.frailLeft)} поверх цього, тихіших.`:'';
  const R=d.R||1,row=(n,c,v,cls='')=>`<div class="lg ${cls}"><i style="background:${c}"></i><span>${n}</span><span class="h">${hrsW(v/R*24)} на день</span></div>`;
- $('legend').innerHTML=row('Сон',COL.sleep,d.sleep)+row('Робота',COL.work,d.work)+row('Побут і дорога',COL.chores,d.chores)+row('Екран телефону',COL.rose,d.screen)+row('Час для себе',COL.lamp,d.free,'free');
+ $('legend').innerHTML=row('Сон',COL.sleep,d.sleep)+row('Робота (середнє за тиждень)',COL.work,d.work)+row('Побут і дорога',COL.chores,d.chores)+row('Екран телефону',COL.rose,d.screen)+row('Час для себе',COL.lamp,d.free,'free');
  $('fallNote').textContent=d.screen>d.free?`Екран забирає більше, ніж увесь твій вільний час.`:d.screen>d.free*.5?`Екран забирає ${yrs(d.screen)}. Це помітна частина твого вільного часу.`:'';
  $('bigFree').textContent=yrs(d.free);
  const wk=d.R>0?d.free/d.R*168:0;
