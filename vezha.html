@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вежа твого часу | Крок за горизонт</title>
 <link rel="canonical" href="https://www.svitlana-slipchenko.pp.ua/vezha">
-<meta name="description" content="Скільки в тебе років у повну силу і скільки годин на день для себе? Вежа твого часу: порахуй за 2 хвилини і подивись, на що їх віддати.">
+<meta name="description" content="Скільки в тебе років у повній силі і скільки годин на день для себе? Вежа твого часу: порахуй за 2 хвилини і подивись, на що їх віддати.">
 <link rel="icon" type="image/png" href="/logo.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Крок за горизонт">
@@ -161,7 +161,7 @@ textarea{min-height:120px;resize:vertical}
  <div class="side">
   <p class="note" id="modeNote"></p>
   <div class="result">
-   <span class="lbl">У тебе ще є, у повну силу</span>
+   <span class="lbl">У повній силі в тебе ще</span>
    <div class="num" id="bigR"></div>
    <p class="note" id="bigSub" style="margin-top:12px"></p>
   </div>
@@ -255,7 +255,7 @@ textarea{min-height:120px;resize:vertical}
 
 <section class="band week"><div class="wrap">
 <h2>Твій наступний тиждень</h2>
-<p class="lede">Кожна цятка тут один тиждень у повну силу. Рожева вже починається.</p>
+<p class="lede">Кожна цятка тут один тиждень у повній силі. Рожева вже починається.</p>
 <div class="num" id="weeks"></div>
 <div class="fig weeks"><canvas id="wk" aria-hidden="true"></canvas></div>
 <div style="max-width:640px">
@@ -344,7 +344,7 @@ function drawTower(){
  // підписи
  const lx=tx+tw+sd+18,lab=[],at=i=>{const[yy,fh]=ys[Math.min(Math.max(i,0),H-1)];return yy+fh/2};
  if(d.a<H)lab.push([at(d.a),`ти тут, ${d.a}`,COL.rose,700]);
- if(d.E>d.a&&d.E<H)lab.push([ys[d.E-1][0],small?`сили до ${d.E}`:`у повну силу до ${d.E}`,COL.lamp,500]);
+ if(d.E>d.a&&d.E<H)lab.push([ys[d.E-1][0],small?`сили до ${d.E}`:`у повній силі до ${d.E}`,COL.lamp,500]);
  if(d.E<H)lab.push([at(Math.min(H-1,Math.round((d.E+H)/2))),small?'сил менше':'старість, сил менше',COL.muted,500]);
  lab.push([at(1),small?'не пам\'ятаєш':'дитинство, яке не пам\'ятаєш',COL.ink,500]);
  lab.sort((p,q)=>p[0]-q[0]);for(let i=1;i<lab.length;i++)if(lab[i][0]-lab[i-1][0]<20)lab[i][0]=lab[i-1][0]+20;
@@ -425,7 +425,7 @@ function update(){
  $('mBig').textContent=nf(Math.round(d.R*365),0);
  $('vBig').textContent=nf(Math.round(d.R+d.frailLeft),0);
  const mh=Math.round(S.dMin/60*365*d.R);
- $('dTitle').textContent=`Що дадуть ${S.dMin} хвилин на день`;$('dLede').innerHTML=`Не за все життя, а від сьогодні і до твоїх <b style="color:var(--lamp)">${d.E}</b>, поки ти в повну силу. Це ще <b style="color:var(--lamp)">${yrs(d.R)}</b>. Маленьке, яке повторюється щодня, за цей час стає великим.`;$('dHl').textContent=`годин від сьогодні до ${d.E}`;[...$('mins').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===S.dMin));
+ $('dTitle').textContent=`Що дадуть ${S.dMin} хвилин на день`;$('dLede').innerHTML=`Не за все життя, а від сьогодні і до твоїх <b style="color:var(--lamp)">${d.E}</b>, поки ти в повній силі. Це ще <b style="color:var(--lamp)">${yrs(d.R)}</b>. Маленьке, яке повторюється щодня, за цей час стає великим.`;$('dHl').textContent=`годин від сьогодні до ${d.E}`;[...$('mins').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===S.dMin));
  $('dH').textContent=nf(mh,0);$('dD').textContent=nf(Math.round(mh/24),0);$('dB').textContent=nf(Math.floor(mh/6),0);$('dS').textContent=nf(Math.floor(mh/100),0);
  $('wins').innerHTML='<span></span>'.repeat(Math.min(1500,Math.round(mh/10)));
  $('dTxt').textContent=`Одна мова. Один інструмент. Одна звичка, яка змінює все. Сьогодні це просто ${S.dMin} хвилин. Через роки це інше життя.`;
