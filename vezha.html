@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вежа твого часу | Крок за горизонт</title>
+<link rel="canonical" href="https://www.svitlana-slipchenko.pp.ua/vezha">
+<meta name="description" content="Скільки в тебе років у повну силу і скільки годин на день для себе? Вежа твого часу: порахуй за 2 хвилини і подивись, на що їх віддати.">
+<link rel="icon" type="image/png" href="/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Крок за горизонт">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://www.svitlana-slipchenko.pp.ua/vezha">
+<meta property="og:title" content="Вежа твого часу">
+<meta property="og:description" content="Скільки в тебе годин на день для себе? Порахуй за 2 хвилини">
+<meta property="og:image" content="https://www.svitlana-slipchenko.pp.ua/vezha-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Вежа твого часу. Скільки в тебе годин на день для себе?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Вежа твого часу">
+<meta name="twitter:description" content="Скільки в тебе годин на день для себе? Порахуй за 2 хвилини">
+<meta name="twitter:image" content="https://www.svitlana-slipchenko.pp.ua/vezha-og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тихий вечір, тепло і чесно; монумент, а не інфографіка
+   IDEA: вежа на тлі сутінків; сторінка темнішає від заходу до ночі, кожна цифра це освітлене вікно
+   PICTURE: вежа з об'ємом і вікнами, циферблат доби, крива відчуття часу, вікна-години, ніч тижнів
+   COLOUR and TYPE: індиго-фіолет ночі, лампове світло вікон, троянда для «ти тут»; Forum (монумент) + Onest
+   LAYOUT: герой-сцена на всю ширину, далі розділи-історія; моменти як арочні вікна вежі */
+:root{color-scheme:dark;
+--night:#120e2c;--deep:#18123a;--plum:#251c55;--line:rgba(214,200,255,.16);
+--ink:#f4efff;--muted:#bbb1de;--lamp:#ffd9a3;--glow:#ffb08a;--rose:#ff6f91;--fog:#8c82b8;
+--sleep:#4a3e8a;--work:#7466b4;--chores:#a497d6}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night)}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.6 Onest,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-family:Forum,Georgia,serif;font-weight:400;letter-spacing:.005em}
+h1{font-size:clamp(46px,8vw,96px);line-height:.98;margin:0 0 18px;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,56px);line-height:1.02;margin:0 0 14px;text-wrap:balance}
+h3{font-size:26px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+p{max-width:60ch;margin:.4em 0 .9em}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,18px)}
+.lede{font-size:19px;color:var(--muted);max-width:52ch}
+.note{font-size:14px;color:var(--muted)}
+.num{font-size:clamp(56px,9vw,104px);line-height:.92;color:var(--lamp);white-space:nowrap}
+.lbl{display:block;color:var(--muted);font-size:15px;margin-bottom:6px}
+
+/* герой */
+.hero{background:linear-gradient(180deg,#0f0b28 0%,#1d1548 38%,#3a2463 70%,#6b3a73 88%,#b8697c 100%);padding-bottom:0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,64px);align-items:stretch}
+.stage{display:flex;flex-direction:column}.stage .tower{flex:1}
+.hero{position:relative}.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:#140f30}
+.fig{position:relative}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tower{min-height:520px}
+.side{padding-bottom:clamp(40px,6vw,80px)}
+.seg{display:inline-flex;align-self:flex-start;padding:4px;border-radius:999px;background:rgba(10,7,30,.45);border:1px solid var(--line);margin:4px 0 10px}
+.seg button{font:500 15px Onest,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:none;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--lamp);color:#241a4a}
+.result{padding:22px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font:22px Forum,serif;padding:0;margin-bottom:2px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;margin:8px 0}
+.ctl label{font-size:15px}.ctl output{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl small{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.4}
+input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9.5px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 5px rgba(255,217,163,.16),0 0 18px rgba(255,217,163,.5)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 5px rgba(255,217,163,.16)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+.field{display:grid;gap:6px;margin:10px 0;font-size:15px}
+.field input,textarea{font:16px Onest,sans-serif;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(10,7,30,.5);color:var(--ink);min-height:46px;width:100%}
+textarea{min-height:120px;resize:vertical}
+::placeholder{color:#8a80b0}
+
+/* доба */
+.day{background:var(--deep)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.ring{height:clamp(320px,40vw,460px)}
+.legend{display:grid;gap:2px;margin:22px 0 10px}
+.lg{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.lg i{width:12px;height:12px;border-radius:3px;align-self:center}
+.lg .h,.lg .y{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.lg .y{color:var(--muted);min-width:5.5em}
+.lg.free{color:var(--lamp);font-weight:700;border-bottom:0}
+.freebox{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 40px;align-items:end}
+
+/* крива */
+.feel{display:grid;gap:16px;margin-top:18px}
+.fr{display:grid;gap:6px}.fr .t{display:flex;justify-content:space-between;gap:12px;font-size:16px}.fr .t b{white-space:nowrap;color:var(--lamp);font-weight:500}
+.fr .bar{height:18px;border-radius:9px;background:linear-gradient(90deg,#7466b4,var(--lamp))}
+.fr.me .t span{color:var(--rose);font-weight:700}.fr.me .bar{background:linear-gradient(90deg,#c8497a,var(--rose))}
+.ckeys{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px;margin-top:10px}
+.ckeys b{font-variant-numeric:tabular-nums}
+
+/* моменти */
+.moments{background:linear-gradient(180deg,var(--deep),var(--night))}
+.arches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:30px;align-items:stretch}
+.arch{border-radius:200px 200px 18px 18px;padding:54px 20px 24px;background:linear-gradient(180deg,rgba(255,217,163,.13),rgba(255,217,163,.03) 40%,rgba(37,28,85,.6));border:1px solid rgba(255,217,163,.22);text-align:center;display:flex;flex-direction:column}
+.arch .num{font-size:clamp(54px,6vw,72px);text-shadow:0 0 34px rgba(255,190,130,.45);margin:4px 0 14px;min-height:.92em}
+.arch h3{min-height:3.4em;display:flex;align-items:flex-end;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.arch .chips{justify-content:center;gap:6px}.arch .chips button{padding:0 12px;font-size:14px;min-height:40px}
+.day .two{align-items:center}
+.chips button{font:500 15px Onest,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,217,163,.3);background:rgba(10,7,30,.4);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--lamp);color:#241a4a;border-color:var(--lamp)}
+.arch p{font-size:15px;color:var(--muted);margin:.4em auto 0}
+.arch .ctl,.arch .field{text-align:left}
+
+/* 15 хвилин */
+.mins{background:var(--night)}
+.wins{display:flex;flex-wrap:wrap;gap:4px;margin:22px 0 8px}
+.wins span{width:10px;height:10px;border-radius:3px 3px 1px 1px;background:var(--lamp);box-shadow:0 0 8px rgba(255,200,140,.55)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:20px;margin:28px 0 8px}
+.stats .num{font-size:clamp(44px,5vw,64px)}
+.stats p{font-size:15px;color:var(--muted);margin:.3em 0 0}
+
+/* тиждень */
+.week{background:#0c0921}
+.weeks{height:200px;margin:22px 0}
+.foot{background:#0c0921;padding-top:0}
+
+@media(max-width:860px){.hgrid,.two{grid-template-columns:minmax(0,1fr)}.side{padding-bottom:48px}.tower{height:min(560px,110vw)}.freebox{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}.lede{font-size:17px}.lg{grid-template-columns:14px minmax(0,1fr) auto}.lg .y{display:none}}
+.lit{opacity:0;animation:lit .5s ease-out forwards}
+@keyframes lit{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lit{animation:none;opacity:1}}
+
+/* форма пошти, квіз, Опора */
+.send{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.send input{flex:1 1 240px;font:16px Onest,sans-serif;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(10,7,30,.5);color:var(--ink);min-height:48px}
+.send input[aria-invalid=true]{border-color:var(--rose)}
+.btn{font:500 16px Onest,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--lamp);color:#241a4a;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.btn:hover{background:#ffe5bf}.btn[disabled]{opacity:.6;cursor:default}
+.btn.ghost{background:none;color:var(--lamp);border:1px solid rgba(255,217,163,.45);padding:12px 22px}
+.btn.ghost:hover{background:rgba(255,217,163,.08)}
+.msg{min-height:1.6em;margin:10px 0 0;font-size:15px}.msg.ok{color:var(--lamp)}.msg.err{color:var(--rose)}
+.next{margin-top:44px}
+.opora{font-size:14px;color:var(--muted);margin-top:40px}.opora a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}.opora a:hover{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+<h1>Вежа твого часу</h1>
+<p class="lede">Кожен поверх це один рік. Внизу туман: ці роки ти не пам'ятаєш. Вгорі світло тихішає: сил стане менше. А між ними горять вікна. Подивись, скільки їх у тебе ще попереду.</p>
+<div class="hgrid">
+ <div class="stage">
+  <div class="seg" role="group" aria-label="Як показати вежу">
+   <button id="mCal" aria-pressed="true">Як у календарі</button>
+   <button id="mSub" aria-pressed="false">Як відчувається</button>
+  </div>
+  <div class="fig tower"><svg id="tower" role="img" aria-label="Вежа років життя"></svg></div>
+ </div>
+ <div class="side">
+  <p class="note" id="modeNote"></p>
+  <div class="result">
+   <span class="lbl">У тебе ще є, у повну силу</span>
+   <div class="num" id="bigR"></div>
+   <p class="note" id="bigSub" style="margin-top:12px"></p>
+  </div>
+  <div id="gA"></div>
+ </div>
+</div>
+</div></header>
+
+<section class="band day"><div class="wrap">
+<div class="two">
+ <div>
+  <h2>Твоя доба</h2>
+  <p>Частину часу щодня забирає те, чого майже не помічаєш. Розкажи, як минає твій звичайний день.</p>
+  <div id="gB"></div>
+  <div class="legend" id="legend"></div>
+  <p class="note" id="fallNote"></p>
+ </div>
+ <div class="fig ring"><svg id="ring" role="img" aria-label="Твоя доба"></svg></div>
+</div>
+<div class="freebox">
+ <div><span class="lbl">Часу тільки для тебе</span><div class="num" id="bigFree"></div></div>
+ <p id="freeSub" style="margin:0"></p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+ <h2>Чому роки летять швидше</h2>
+ <p>Пам'ятаєш, яким довгим було літо в дитинстві? А тепер рік минає, і не встигаєш озирнутись.</p>
+ <p>Це не тобі здається. Мозок порівнює кожен новий рік з усім, що ти вже прожила. У 10 років рік це велика частина життя. У 40 уже маленька. Тому він і пролітає.</p>
+ <p>І ще одне. Мозок добре запам'ятовує тільки нове. Однакові дні зливаються в один, і потім здається, що їх і не було.</p>
+ <h3 style="color:var(--lamp);margin-top:20px">Час не зупинити. Але його можна розтягнути. Новими враженнями.</h3>
+</div>
+<div>
+ <h3>Як довго відчувається один рік</h3>
+ <div id="feel" class="feel"></div>
+ <p id="ckeys" style="margin-top:18px"></p>
+ <p class="note">Це спрощений образ, а не точний розрахунок.</p>
+</div>
+</div></section>
+
+<section class="band moments"><div class="wrap">
+<h2>Скільки ще разів</h2>
+<p class="lede">Роки важко уявити. А конкретні моменти легко. Впиши свої цифри.</p>
+<div class="arches">
+ <div class="arch">
+  <h3>Літа з дитиною вдома</h3>
+  <div class="num" id="kBig"></div>
+  <label class="field">Вік дитини<input id="kAge" type="number" min="0" max="60" inputmode="numeric" placeholder="наприклад, 7"></label>
+  <p id="kTxt"></p>
+ </div>
+ <div class="arch">
+  <h3>Книжки, які ти ще прочитаєш</h3>
+  <div class="num" id="bBig"></div>
+  <label class="field">Книжок на рік<input id="bYr" type="number" min="0" max="300" inputmode="numeric"></label>
+  <p id="bTxt"></p>
+ </div>
+ <div class="arch">
+  <h3>Нові справи, які ти ще опануєш</h3>
+  <div class="num" id="sBig"></div>
+  <div class="chips" id="lvl" role="group" aria-label="Рівень"></div>
+  <p id="sTxt"></p>
+ </div>
+ <div class="arch">
+  <h3>Ранки, які ти можеш почати по-своєму</h3>
+  <div class="num" id="mBig"></div>
+  <p>Кожен ранок це маленький старт. Не треба міняти все життя, щоб змінити один ранок. Завтрашній теж серед них.</p>
+ </div>
+ <div class="arch">
+  <h3>Весни, коли цвітуть вишні</h3>
+  <div class="num" id="vBig"></div>
+  <p>Навіть у ті роки, коли сил менше, вишні все одно цвітуть. Скільки з цих весен ти справді помітиш, а не проскролиш?</p>
+ </div>
+</div>
+</div></section>
+
+<section class="band mins"><div class="wrap">
+<h2 id="dTitle">Що дадуть 15 хвилин на день</h2>
+<p class="lede" id="dLede"></p>
+<div class="chips" id="mins" role="group" aria-label="Хвилин на день"></div>
+<div class="wins" id="wins" aria-hidden="true"></div>
+<p class="note">Одне віконце: 10 годин.</p>
+<div class="stats">
+ <div><div class="num" id="dH"></div><p id="dHl"></p></div>
+ <div><div class="num" id="dD"></div><p>повних діб</p></div>
+ <div><div class="num" id="dB"></div><p>книжок, якщо читати (близько 6 годин на книжку)</p></div>
+ <div><div class="num" id="dS"></div><p>нових справ на рівні «впевнено» (100 годин на кожну)</p></div>
+</div>
+<p class="lede" id="dTxt"></p>
+</div></section>
+
+<section class="band week"><div class="wrap">
+<h2>Твій наступний тиждень</h2>
+<p class="lede">Кожна цятка тут один тиждень у повну силу. Рожева вже починається.</p>
+<div class="num" id="weeks"></div>
+<div class="fig weeks"><canvas id="wk" aria-hidden="true"></canvas></div>
+<div style="max-width:640px">
+ <label class="field" style="font:24px Forum,serif">Що ти зробиш з наступним тижнем?
+  <textarea id="plan" placeholder="Одна дія. Маленька, але твоя."></textarea>
+ </label>
+ <form class="send" id="sendForm" novalidate>
+  <label class="sr" for="email">Твоя пошта</label>
+  <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Твоя пошта" required aria-describedby="sendMsg">
+  <button class="btn" id="sendBtn" type="submit">Надішли мені мою вежу</button>
+ </form>
+ <p class="msg" id="sendMsg" role="status" aria-live="polite"></p>
+ <div class="next"><a class="btn ghost" href="/quiz-formula-rezultatu?src=vezha">Як прожити ці роки не на автоматі? Пройди квіз за 7 хвилин</a></div>
+</div>
+<p class="opora">Якщо після цих цифр стало важко, <a href="https://t.me/opora_krok_bot" target="_blank" rel="noopener">поговори з Опорою</a></p>
+<p class="note" style="margin-top:20px">Це модель, а не прогноз. Цифри приблизні, а вік для розрахунку обираєш ти сама. Вежа не показує, коли все закінчиться. Вона показує, скільки світла ще можна запалити.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={age:40,H:80,F:9,sleep:8,work:8,retire:65,screen:4,chores:3,subj:false,kAge:'',bYr:12,lvl:1,dMin:15,plan:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('vezha')||'{}'))}catch(e){}
+S.F=9;S.retire=65;if(![5,15,30,60].includes(S.dMin))S.dMin=15;if(!(S.lvl>=0&&S.lvl<=2))S.lvl=1;
+const save=()=>{try{localStorage.setItem('vezha',JSON.stringify(S))}catch(e){}};
+const nf=(n,d=1)=>n.toLocaleString('uk-UA',{maximumFractionDigits:d,minimumFractionDigits:0});
+const pl=(n,f)=>{n=Math.abs(n);if(n%1)return f[1];const a=n%10,b=n%100;return a==1&&b!=11?f[0]:a>=2&&a<=4&&(b<12||b>14)?f[1]:f[2]};
+const yrs=n=>nf(n)+' '+pl(Math.round(n*10)/10,['рік','роки','років']);
+const hrsW=n=>nf(n)+' '+pl(Math.round(n*10)/10,['година','години','годин']);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL={lamp:'#ffd9a3',rose:'#ff6f91',fog:'#8c82b8',sleep:'#4a3e8a',work:'#7466b4',chores:'#a497d6',muted:'#bbb1de',ink:'#f4efff',line:'rgba(214,200,255,.16)'};
+
+const A=[['age','Твій вік',1,99,1,'р.'],['H','До скількох років хочеш рахувати',50,110,1,'р.','Обери сама. Це не прогноз.']];
+const B=[['sleep','Сон',4,11,.5,'год'],['work','Робота в будні',0,14,.5,'год'],['screen','Телефон і соцмережі',0,12,.5,'год'],['chores','Побут, дорога, справи',0,8,.5,'год']];
+const ctl=([k,l,mn,mx,st,u,h])=>`<div class="ctl"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" type="range" min="${mn}" max="${mx}" step="${st}" value="${S[k]}">${h?`<small>${h}</small>`:''}</div>`;
+$('gA').innerHTML=A.map(ctl).join('');$('gB').innerHTML=B.map(ctl).join('');
+const C=A.concat(B);
+C.forEach(([k])=>{const i=$('c_'+k);i.addEventListener('input',()=>{S[k]=+i.value;update()})});
+
+function calc(){
+ const a=S.age,H=Math.max(S.H,a+1),E=Math.max(H-S.F,0),R=Math.max(0,E-a);
+ const sleep=R*S.sleep/24,wy=Math.max(0,Math.min(S.retire,E)-a),work=wy*S.work*5/168;
+ const screen=R*S.screen/24,chores=R*S.chores/24,free=Math.max(0,R-sleep-work-screen-chores);
+ return{a,H,E,R,sleep,work,screen,chores,free,frailLeft:Math.max(0,H-Math.max(a,E))};
+}
+
+// вежа
+let cur=null,anim=0,first=true;
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+const stars=Array.from({length:46},()=>[rnd(),rnd()*.62,rnd()*1.3+.4,rnd()*.6+.25]);
+function weights(H,subj){const w=[];for(let i=0;i<H;i++)w.push(subj?(i<4?.04:Math.log((i+1)/i)):1);const t=w.reduce((x,y)=>x+y,0);return w.map(x=>x/t)}
+function drawTower(){
+ const s=$('tower'),W=s.clientWidth,Ht=s.clientHeight;if(!W)return;
+ const d=calc(),H=d.H;if(!cur||cur.length!==H)cur=weights(H,S.subj);
+ const small=W<420,tw=Math.min(W*(small?.34:.3),200),sd=tw*.24,tx=Math.max(12,W*(small?.08:.16)),gy=Ht-22,top=Math.max(90,Ht*.16),h=gy-top-6;
+ let o=`<defs><radialGradient id="moon" cx=".35" cy=".35"><stop offset="0" stop-color="#fff3dc"/><stop offset="1" stop-color="#f2d6ad"/></radialGradient>
+ <linearGradient id="fog" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b9a6d6" stop-opacity=".95"/><stop offset=".55" stop-color="#9a87c4" stop-opacity=".55"/><stop offset="1" stop-color="#9a87c4" stop-opacity="0"/></linearGradient>
+ <linearGradient id="front" x1="0" x2="1"><stop offset="0" stop-color="#3a2c72"/><stop offset="1" stop-color="#2b2060"/></linearGradient>
+ <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
+ stars.forEach(([x,y,r,a])=>{const X=x*W;if(X>tx-10&&X<tx+tw+sd+10&&y*Ht>top-90)return;o+=`<circle cx="${X}" cy="${y*Ht}" r="${r}" fill="#fff" opacity="${a}"/>`});
+ const mr=Math.min(28,W*.05),mx=W*.86,my=Math.max(Ht*.12,mr*2.6);
+ o+=`<circle cx="${mx}" cy="${my}" r="${mr*2.4}" fill="#ffd9a3" opacity=".08"/><circle cx="${mx}" cy="${my}" r="${mr}" fill="url(#moon)"/>`;
+ // тіло вежі
+ const sk=sd*.4;
+ o+=`<polygon points="${tx+tw},${top} ${tx+tw+sd},${top-sk} ${tx+tw+sd},${gy-sk} ${tx+tw},${gy}" fill="#1c1446"/>`;
+ o+=`<rect x="${tx}" y="${top}" width="${tw}" height="${gy-top}" fill="url(#front)"/><rect x="${tx}" y="${top}" width="2" height="${gy-top}" fill="#7d6bc4" opacity=".7"/>`;
+ const ax=tx+(tw+sd)/2,ay=top-Math.min(110,tw*.75);
+ o+=`<polygon points="${tx-8},${top+2} ${tx+tw+6},${top+2} ${ax},${ay}" fill="#2f2366"/><polygon points="${tx+tw+6},${top+2} ${tx+tw+sd+6},${top-sk} ${ax},${ay}" fill="#1a1242"/><line x1="${tx-8}" y1="${top+2}" x2="${ax}" y2="${ay}" stroke="#8d7bd6" stroke-width="1.5" opacity=".6"/><circle cx="${ax}" cy="${ay-5}" r="3" fill="${COL.lamp}"/>`;
+ // поверхи
+ let y=gy-3,wl='',gl='';const ys=[];const n=3,ww=(tw-18)/n;
+ for(let i=0;i<H;i++){
+  const fh=cur[i]*h;y-=fh;ys.push([y,fh]);
+  let c=COL.lamp,op=1,glow=true;
+  if(i<4){c=COL.fog;op=.35;glow=false}else if(i<d.a){c='#6e62a8';op=.75;glow=false}else if(i>=d.E){c='#b2a6dc';op=.45;glow=false}
+  if(i===d.a){c=COL.rose;glow=true}
+  const g=Math.min(1.6,fh*.2),wh=Math.max(.7,fh-g*2),dl=first?` class="lit" style="animation-delay:${(i*14)}ms"`:'';
+  let row='';
+  if(fh>=4.5){for(let k=0;k<n;k++)row+=`<rect x="${tx+9+k*ww+2}" y="${y+g}" width="${ww-4}" height="${wh}" rx="1.2"/>`;row+=`<rect x="${tx+tw+sd*.28}" y="${y+g-sk*.5}" width="${sd*.44}" height="${wh}" rx="1" opacity=".55"/>`}
+  else row+=`<rect x="${tx+9}" y="${y+g*.5}" width="${tw-18}" height="${Math.max(.6,fh-g)}"/>`;
+  wl+=`<g fill="${c}" opacity="${op}"${dl}>${row}</g>`;if(glow)gl+=`<g fill="${c}">${row}</g>`;
+ }
+ o+=`<g filter="url(#gl)" opacity=".75">${gl}</g>${wl}`;
+ const f4=ys[Math.min(3,H-1)][0];
+ o+=`<rect x="0" y="${f4-34}" width="${W}" height="${Ht-f4+34}" fill="url(#fog)"/>`;
+ o+=`<path d="M0 ${gy+4} C ${W*.25} ${gy-14}, ${W*.5} ${gy+10}, ${W*.75} ${gy-8} S ${W} ${gy}, ${W} ${gy} L ${W} ${Ht} L 0 ${Ht}Z" fill="#140f30"/>`;
+ // підписи
+ const lx=tx+tw+sd+18,lab=[],at=i=>{const[yy,fh]=ys[Math.min(Math.max(i,0),H-1)];return yy+fh/2};
+ if(d.a<H)lab.push([at(d.a),`ти тут, ${d.a}`,COL.rose,700]);
+ if(d.E>d.a&&d.E<H)lab.push([ys[d.E-1][0],small?`сили до ${d.E}`:`у повну силу до ${d.E}`,COL.lamp,500]);
+ if(d.E<H)lab.push([at(Math.min(H-1,Math.round((d.E+H)/2))),small?'сил менше':'старість, сил менше',COL.muted,500]);
+ lab.push([at(1),small?'не пам\'ятаєш':'дитинство, яке не пам\'ятаєш',COL.ink,500]);
+ lab.sort((p,q)=>p[0]-q[0]);for(let i=1;i<lab.length;i++)if(lab[i][0]-lab[i-1][0]<20)lab[i][0]=lab[i-1][0]+20;
+ for(let i=lab.length-1;i>0;i--)if(lab[i][0]>gy-4){lab[i][0]=gy-4;lab[i-1][0]=Math.min(lab[i-1][0],gy-24)}
+ const fs=small?13:15;
+ lab.forEach(([yy,t,c,wt])=>{o+=`<line x1="${tx+tw+sd+3}" x2="${lx-5}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="1.2" opacity=".8"/><text x="${lx}" y="${yy+5}" fill="${c}" font-size="${fs}" font-weight="${wt}" font-family="Onest,sans-serif">${esc(t)}</text>`});
+ s.innerHTML=o;
+}
+function animate(){
+ cancelAnimationFrame(anim);const tgt=weights(calc().H,S.subj);
+ if(!cur||cur.length!==tgt.length||matchMedia('(prefers-reduced-motion: reduce)').matches){cur=tgt;drawTower();return}
+ const from=cur.slice(),t0=performance.now();
+ const step=t=>{const k=Math.min(1,(t-t0)/800),e=1-(1-k)**3;cur=from.map((x,i)=>x+(tgt[i]-x)*e);drawTower();if(k<1)anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step);
+}
+const setMode=m=>{S.subj=m;$('mCal').setAttribute('aria-pressed',!m);$('mSub').setAttribute('aria-pressed',m);
+ $('modeNote').textContent=m?'Так рік відчуває твоя пам\'ять: дитячі роки здаються довгими, дорослі пролітають.':'Тут кожен поверх однаковий, як у календарі. Натисни «Як відчувається» і побачиш різницю.';save();animate()};
+$('mCal').onclick=()=>setMode(false);$('mSub').onclick=()=>setMode(true);
+
+// доба
+function drawRing(){
+ const s=$('ring'),W=s.clientWidth,Ht=s.clientHeight;if(!W)return;const d=calc();
+ const R=d.R||1,parts=[['Вільне',d.free/R*24,COL.lamp],['Екран',d.screen/R*24,COL.rose],['Побут',d.chores/R*24,COL.chores],['Робота',d.work/R*24,COL.work],['Сон',d.sleep/R*24,COL.sleep]];
+ const cx=W/2,cy=Ht/2,sz=Math.min(W,Ht),r=sz*.36,sw=sz*.12,L=2*Math.PI*r;
+ let o='',off=0;
+ o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COL.line}" stroke-width="${sw}"/>`;
+ parts.forEach(([,hh,c],i)=>{const len=Math.max(0,hh/24*L-3);if(len<=0)return;o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${len} ${L}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"${i===0?' style="filter:drop-shadow(0 0 10px rgba(255,200,140,.55))"':''}/>`;off+=hh/24*L});
+ o+=`<text x="${cx}" y="${cy+8}" text-anchor="middle" font-family="Forum,serif" font-size="${sz*.17}" fill="${COL.lamp}">${esc(nf(parts[0][1]))}</text><text x="${cx}" y="${cy+sz*.1}" text-anchor="middle" font-size="14" fill="${COL.muted}" font-family="Onest">годин на день для себе</text>`;
+ s.innerHTML=o;
+}
+
+// моменти
+const LV=[[100,'Впевнено','100 годин: розмовляти простими фразами, грати кілька пісень.'],[1000,'Добре','1000 годин: тебе вже питають поради.'],[10000,'Майстерно','Близько 10 000 годин: рівень, яким захоплюються інші.']];
+$('lvl').innerHTML=LV.map(([,n],i)=>`<button data-i="${i}">${n}</button>`).join('');
+$('lvl').onclick=e=>{const b=e.target.closest('button');if(b){S.lvl=+b.dataset.i;update()}};
+const MN=[5,15,30,60];
+$('mins').innerHTML=MN.map(m=>`<button data-m="${m}">${m} хв</button>`).join('');
+$('mins').onclick=e=>{const b=e.target.closest('button');if(b){S.dMin=+b.dataset.m;update()}};
+[['kAge','kAge'],['bYr','bYr']].forEach(([id,k])=>{const i=$(id);i.value=S[k];i.oninput=()=>{S[k]=i.value===''?'':Math.max(0,+i.value||0);update()}});
+$('plan').value=S.plan;$('plan').oninput=e=>{S.plan=e.target.value;save()};
+
+// тижні
+function drawWeeks(){
+ const c=$('wk'),box=c.parentElement,W=box.clientWidth;if(!W)return;const N=Math.max(1,Math.round(calc().R*52.18));
+ const st=W<500?7:9,r=st*.32,cols=Math.floor(W/st),rows=Math.ceil(N/cols),Hh=Math.max(st,rows*st);
+ box.style.height=Hh+'px';const dpr=devicePixelRatio||1;c.width=W*dpr;c.height=Hh*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
+ for(let i=1;i<N;i++){const x=(i%cols)*st+st/2,y=Math.floor(i/cols)*st+st/2;g.fillStyle=`rgba(255,217,163,${.25+.45*(1-i/N)})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ g.shadowColor='#ff6f91';g.shadowBlur=14;g.fillStyle='#ff6f91';g.beginPath();g.arc(st/2,st/2,r*1.6,0,7);g.fill();
+}
+
+function update(){
+ const d=calc(),a=d.a,H=d.H;
+ C.forEach(([k,,,,,u])=>$('o_'+k).textContent=u==='р.'?yrs(S[k]):nf(S[k])+' '+u);
+ $('bigR').textContent=yrs(d.R);
+ $('bigSub').textContent=d.frailLeft>0?`І ще близько ${yrs(d.frailLeft)} поверх цього, тихіших.`:'';
+ const R=d.R||1,row=(n,c,v,cls='')=>`<div class="lg ${cls}"><i style="background:${c}"></i><span>${n}</span><span class="h">${hrsW(v/R*24)} на день</span></div>`;
+ $('legend').innerHTML=row('Сон',COL.sleep,d.sleep)+row('Робота',COL.work,d.work)+row('Побут і дорога',COL.chores,d.chores)+row('Екран телефону',COL.rose,d.screen)+row('Час для себе',COL.lamp,d.free,'free');
+ $('fallNote').textContent=d.screen>d.free?`Екран забирає більше, ніж увесь твій вільний час.`:d.screen>d.free*.5?`Екран забирає ${yrs(d.screen)}. Це помітна частина твого вільного часу.`:'';
+ $('bigFree').textContent=yrs(d.free);
+ const wk=d.R>0?d.free/d.R*168:0;
+ $('freeSub').textContent=`Це приблизно ${hrsW(wk/7)} на день. Або ${nf(wk,0)} на тиждень. Саме тут живуть твої бажання, люди, мрії і нове. Питання не в тому, чи вистачить. Питання в тому, на що.`;
+ const cal=a/H,sub=a<=4?0:Math.log(a/4)/Math.log(H/4),mid=2*Math.sqrt(H);
+ const ages=[...new Set([10,20,a,60].filter(x=>x>=5&&x<=H))].sort((x,y)=>x-y);
+ const ft=x=>{const m=120/x;if(m>=11.5){const y=Math.round(m/12*2)/2;return y<=1?'як цілий рік':'як '+nf(y)+' '+pl(y,['рік','роки','років'])}const r=Math.max(1,Math.round(m));return r===6?'як пів року':`як ${r} ${pl(r,['місяць','місяці','місяців'])}`};
+ const mxm=Math.max(...ages.map(x=>120/x));
+ $('feel').innerHTML=ages.map(x=>`<div class="fr${x===a?' me':''}"><div class="t"><span>${x===a?'Зараз, у твої '+x:'У '+x+' '+pl(x,['рік','роки','років'])}</span><b>${ft(x)}</b></div><div class="bar" style="width:${Math.max(3,120/x/mxm*100)}%"></div></div>`).join('');
+ $('ckeys').innerHTML=`Якщо рахувати так, як відчуваєш, то половина життя минає вже до <b style="color:var(--lamp)">${nf(mid,0)} років</b>. Усе інше пролітає швидше. Тому кожен рік зараз такий цінний.`;
+ const k=S.kAge;
+ if(k===''){$('kBig').textContent='?';$('kTxt').textContent='Якщо дітей немає, впиши вік племінника, хрещениці, учня. Того, кому ти важлива.'}
+ else if(k<18){$('kBig').textContent=nf(18-k,0);$('kTxt').textContent=`${pl(18-k,['Літо','Літа','Літ'])}, поки дитина живе з тобою. Потім вона піде у своє життя, і ці канікули вже не перенесеш на потім.`}
+ else{$('kBig').textContent='доросла';$('kTxt').textContent='Тепер ваш час рахується не літами, а зустрічами.'}
+ const bn=Math.round((+S.bYr||0)*d.R);$('bBig').textContent=nf(bn,0);
+ $('bTxt').textContent=`Із понад ста мільйонів книжок світу. Тож нудну можна закривати без жодної провини. Твої ${nf(bn,0)} місць дорожчі.`;
+ const L=LV[S.lvl],hrs=d.free*8766,sn=Math.floor(hrs*.25/L[0]);
+ [...$('lvl').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===S.lvl));
+ $('sBig').textContent=nf(Math.max(sn,0),0);
+ $('sTxt').textContent=`${L[2]} Якщо чверть вільного часу віддавати навчанню. Мова, інструмент, танець, ремесло.`;
+ $('mBig').textContent=nf(Math.round(d.R*365),0);
+ $('vBig').textContent=nf(Math.round(d.R+d.frailLeft),0);
+ const mh=Math.round(S.dMin/60*365*d.R);
+ $('dTitle').textContent=`Що дадуть ${S.dMin} хвилин на день`;$('dLede').innerHTML=`Не за все життя, а від сьогодні і до твоїх <b style="color:var(--lamp)">${d.E}</b>, поки ти в повну силу. Це ще <b style="color:var(--lamp)">${yrs(d.R)}</b>. Маленьке, яке повторюється щодня, за цей час стає великим.`;$('dHl').textContent=`годин від сьогодні до ${d.E}`;[...$('mins').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===S.dMin));
+ $('dH').textContent=nf(mh,0);$('dD').textContent=nf(Math.round(mh/24),0);$('dB').textContent=nf(Math.floor(mh/6),0);$('dS').textContent=nf(Math.floor(mh/100),0);
+ $('wins').innerHTML='<span></span>'.repeat(Math.min(1500,Math.round(mh/10)));
+ $('dTxt').textContent=`Одна мова. Один інструмент. Одна звичка, яка змінює все. Сьогодні це просто ${S.dMin} хвилин. Через роки це інше життя.`;
+ $('weeks').textContent='1 з '+nf(Math.round(d.R*52.18),0);
+ save();drawTower();drawRing();drawWeeks();
+}
+const ro=new ResizeObserver(()=>{drawTower();drawRing();drawWeeks()});
+['tower','ring'].forEach(id=>ro.observe($(id)));ro.observe($('wk').parentElement.parentElement);
+setMode(S.subj);update();
+setTimeout(()=>{first=false},2500);
+document.fonts&&document.fonts.ready.then(()=>{drawRing()});
+
+// аналітика (Vercel Web Analytics; власні події працюють лише на платному плані, на Hobby ігноруються)
+const track=n=>{try{window.va&&window.va('event',{name:n})}catch(e){}};
+track('vezha_open');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){track('vezha_week_seen');io.disconnect()}},{threshold:.3});io.observe(document.querySelector('.week h2'))}
+
+// пошта
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const fm=$('sendForm'),em=$('email'),bt=$('sendBtn'),ms=$('sendMsg');
+const say=(t,cls)=>{ms.textContent=t;ms.className='msg'+(cls?' '+cls:'')};
+em.addEventListener('input',()=>{if(em.getAttribute('aria-invalid')==='true'&&EM.test(em.value.trim())){em.removeAttribute('aria-invalid');say('')}});
+fm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const v=em.value.trim();
+ if(!EM.test(v)){em.setAttribute('aria-invalid','true');say('Перевір адресу пошти: схоже, в ній помилка.','err');em.focus();return}
+ em.removeAttribute('aria-invalid');
+ const d=calc();
+ bt.disabled=true;say('Надсилаю…');
+ try{
+  const r=await fetch('/api/vezha',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+   email:v,age:S.age,ageCalc:d.H,hoursDay:Math.round((d.R>0?d.free/d.R*24:0)*10)/10,yearsFree:Math.round(d.free*10)/10,plan:S.plan||''})});
+  if(!r.ok)throw new Error(r.status);
+  say('Готово. Перевір пошту: твоя вежа вже летить до тебе','ok');fm.reset();track('vezha_email_sent');
+ }catch(err){say('Не вдалося надіслати. Спробуй ще раз за хвилину','err')}
+ finally{bt.disabled=false}
+});
+}
+</script>
+</body>
+</html>
