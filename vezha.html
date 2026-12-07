@@ -456,8 +456,10 @@ fm.addEventListener('submit',async e=>{
  const d=calc();
  bt.disabled=true;say('Надсилаю…');
  try{
+  const hD=Math.round((d.R>0?d.free/d.R*24:0)*10)/10,yF=Math.round(d.free*10)/10;
   const r=await fetch('/api/vezha',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-   email:v,age:S.age,ageCalc:d.H,hoursDay:Math.round((d.R>0?d.free/d.R*24:0)*10)/10,yearsFree:Math.round(d.free*10)/10,plan:S.plan||''})});
+   email:v,age:S.age,ageCalc:d.H,hoursDay:hD,yearsFree:yF,plan:S.plan||'',
+   hoursTxt:hrsW(hD),yearsTxt:yF%1?nf(yF)+' року':yrs(yF),horizonTxt:d.H+' '+(d.H%10==1&&d.H%100!=11?'року':'років')})});
   if(!r.ok)throw new Error(r.status);
   say('Готово. Перевір пошту: твоя вежа вже летить до тебе','ok');fm.reset();track('vezha_email_sent');
  }catch(err){say('Не вдалося надіслати. Спробуй ще раз за хвилину','err')}
