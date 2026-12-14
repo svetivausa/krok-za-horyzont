@@ -1,12 +1,3 @@
 {
-  "rewrites": [
-    {
-      "source": "/:page([a-z0-9-]+)",
-      "destination": "/:page.html"
-    },
-    {
-      "source": "/en/:page([a-z0-9-]+)",
-      "destination": "/en/:page.html"
-    }
-  ]
+  "cleanUrls": true
 }

@@ -5,7 +5,9 @@ in the Ukrainian page is never silently skipped. Re-run after editing index.html
 import re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-src = (ROOT / 'index.html').read_text(encoding='utf-8')
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from clean_links import clean_links
+src = clean_links((ROOT / 'index.html').read_text(encoding='utf-8'))
 src = re.sub(r'<!--en-->.*?<!--/en-->\n?\s*', '', src, flags=re.S)
 src = re.sub(r'<!--hreflang-->.*?<!--/hreflang-->\n?', '', src, flags=re.S)
 
@@ -680,6 +682,7 @@ TEST = [
 ("Я вже на хорошому рівні - мені потрібен наступний крок", "I'm already at a good level, I need the next step"),
 ]
 
+PAIRS = [(clean_links(ua), clean_links(en)) for ua, en in PAIRS]
 out = src
 missing = []
 for ua, en in PAIRS:
@@ -698,11 +701,17 @@ out = re.sub(r'//[^\n\'"]*[А-Яа-яІіЇїЄєҐґ][^\n]*', '', out)
 out = re.sub(r'<!--[^>]*[А-Яа-яІіЇїЄєҐґ][^>]*-->', '', out)
 
 # Links: pages translated in phase 1 -> /en/..., workbooks (phase 2) -> Ukrainian originals
-out = out.replace('href="quiz-formula-rezultatu.html"', 'href="/en/quiz-formula-rezultatu.html"')
-out = out.replace("location.href='/formula-program'", "location.href='/en/formula-program.html'")
-out = out.replace("openLectureModal('formula-rezultata.html')", "openLectureModal('/en/formula-rezultata.html')")
-out = out.replace('href="/formula-rezultata"', 'href="/en/formula-rezultata.html"')
-out = re.sub(r"openLectureModal\('(metodychka-[a-z]+\.html)'\)", r"openLectureModal('/\1')", out)
+# (source is already cleaned of .html by clean_links)
+for a, b in [('href="quiz-formula-rezultatu"', 'href="/en/quiz-formula-rezultatu"'),
+             ("location.href='/formula-program'", "location.href='/en/formula-program'"),
+             ("openLectureModal('formula-rezultata')", "openLectureModal('/en/formula-rezultata')"),
+             ('href="/formula-rezultata"', 'href="/en/formula-rezultata"')]:
+    if a not in out:
+        missing.append(a)
+    out = out.replace(a, b)
+out = re.sub(r"openLectureModal\('(metodychka-[a-z]+)'\)", r"openLectureModal('/\1')", out)
+
+out = clean_links(out)
 
 if missing:
     print('NOT FOUND:', *missing, sep='\n  ')

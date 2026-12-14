@@ -2,13 +2,16 @@
 Every pair must match at least once, otherwise the build fails, so a later change in the
 Ukrainian page is never silently left untranslated."""
 import re, sys, pathlib
+from clean_links import clean_links
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CYR = '[А-Яа-яІіЇїЄєҐґ]'
 
 
 def build(src_name, dst_name, pairs, post=None):
-    out = (ROOT / src_name).read_text(encoding='utf-8')
+    # links without .html everywhere: source, pairs and result (see clean_links.py)
+    out = clean_links((ROOT / src_name).read_text(encoding='utf-8'))
+    pairs = [(clean_links(ua), clean_links(en)) for ua, en in pairs]
     # UA pages carry an EN switch and hreflang block wrapped in markers; drop them in the EN copy
     out = re.sub(r'<!--en-->.*?<!--/en-->', '', out, flags=re.S)
     out = re.sub(r'<!--hreflang-->.*?<!--/hreflang-->\n?', '', out, flags=re.S)
@@ -24,7 +27,7 @@ def build(src_name, dst_name, pairs, post=None):
     out = re.sub(r'(?m)^\s*//[^\n]*' + CYR + r'[^\n]*\n', '', out)
     out = re.sub(r'(?<=[\s;{},])//[^\n]*' + CYR + r'[^\n]*$', '', out, flags=re.M)
     out = re.sub(r'<!--[^>]*' + CYR + r'[^>]*-->', '', out)
-    out = clean_head(out)
+    out = clean_links(clean_head(out))
     if missing:
         print('NOT FOUND in', src_name, *missing, sep='\n  ')
         sys.exit(1)
