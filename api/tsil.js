@@ -24,7 +24,9 @@ export default async function handler(req, res) {
   const now = new Date();
   const p = parseAnswers(b);
   if (p.error) return res.status(400).json({ error: 'missing', field: p.error });
-  const test = isTestGoal(p.goal);
+  const src = typeof b.src === 'string' ? b.src.replace(/[^\w-]/g, '').slice(0, 40) : '';
+  // тестові: усе з ?src=test, а також цілі, що починаються зі слова «ТЕСТ»
+  const test = src === 'test' || isTestGoal(p.goal);
 
   const when = intake(now);
   if (when === 'closed') return res.status(403).json({ error: 'closed' });
@@ -36,7 +38,7 @@ export default async function handler(req, res) {
 
   const row = {
     token: randomBytes(24).toString('base64url'),
-    src: typeof b.src === 'string' ? b.src.replace(/[^\w-]/g, '').slice(0, 40) || null : null,
+    src: src || null,
     email, goal: p.goal, proof: p.proof, self_p: p.self_p, answers: p.answers,
     ...forecast(p.scores, weeksLeft(now)),
     is_test: test,

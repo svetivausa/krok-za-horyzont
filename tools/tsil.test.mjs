@@ -8,6 +8,8 @@ import { forecast, intake, stage, weeksLeft, kyivDate, Q, RES, isTestGoal, noMai
 import createHandler from '../api/tsil.js';
 import zvirkaHandler from '../api/tsil-zvirka.js';
 
+// у текстах сторінок між числом і місяцем нерозривний пробіл
+const nb = t => t.replace(/(\d{1,2}) (січня|лютого|березня|квітня)/g, '$1\u00a0$2');
 const K = ['b', 'press', 'd_f', 'd_v', 'd_q', 'p', 'o', 'm', 'res', 'st', 'pi'];
 const sc = arr => Object.fromEntries(K.map((k, i) => [k, arr[i]]));
 
@@ -92,7 +94,7 @@ function fakeRes() {
   return r;
 }
 const goodBody = (goal, email = 'person@example.com') => ({
-  goal, proof: 'Побачать відео', self_p: 60, email, consent: true, src: 'test', hp: '',
+  goal, proof: 'Побачать відео', self_p: 60, email, consent: true, src: 'ig', hp: '',
   a: { b: 0, press: 2, d_f: 0, d_v: 0, d_q: 0, p: 0, o: 0, m: 0, res: [0, 1, 2, 3, 4], st: 0, pi: 0 },
 });
 function stubFetch(db) {
@@ -240,12 +242,13 @@ test('особисте посилання: попередження, якщо Ma
   const html = readFileSync(new URL('../tsil.html', import.meta.url), 'utf8');
   for (const t of ['Збережи це посилання. За ним ти зможеш розповісти, як справи, і 31 березня побачити прогноз, навіть якщо лист загубиться.',
     'Скопіювати', 'Схоже, листи на цю адресу не дійдуть. Тож посилання точно збережи.'])
-    assert.ok(html.includes(t), t);
+    assert.ok(html.includes(nb(t)), t);
 });
 
 test('до 1 січня: анкета лише з ?src=test, сторінка з noindex', () => {
   const html = readFileSync(new URL('../tsil.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('Прийом цілей почнеться 1 січня'));
+  assert.ok(html.includes(nb('Прийом цілей почнеться 1 січня')));
+  assert.ok(html.includes(nb('Обереш одну ціль, а Формула результату зробить прогноз, чи дійдеш ти до неї. 31 березня відкриємо його й подивимось, хто вгадав. Записати ціль можна буде з 1 до 15 січня.')));
   assert.ok(html.includes('const soon=kyiv<"2027-01-01"&&SRC!=="test"'));
   assert.ok(/<meta name="robots" content="noindex/.test(html));
 });
@@ -261,5 +264,35 @@ test('звірка до 31 січня: лише ціль і «Ще зарано�
   const r = await call(zvirkaHandler, D['31.01'], get, { goal: goal() });
   assert.ok(!r.res.body.early); assert.equal(r.res.body.answered, false);
   const html = readFileSync(new URL('../tsil-zvirka.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('Ще зарано. Повертайся 31 січня.'));
+  assert.ok(html.includes(nb('Ще зарано. Повертайся 31 січня.')));
+});
+
+test('нерозривний пробіл у всіх датах на обох сторінках', () => {
+  for (const f of ['../tsil.html', '../tsil-zvirka.html']) {
+    const html = readFileSync(new URL(f, import.meta.url), 'utf8');
+    const bad = html.match(/\d{1,2} (січня|лютого|березня|квітня)|(січня|лютого|березня) 2027/g);
+    assert.equal(bad, null, f + ': ' + bad);
+  }
+});
+
+test('?src=test завжди тестове, навіть без слова «ТЕСТ»; слово «ТЕСТ» теж', async () => {
+  let r = await call(createHandler, D['31.12'], post({ ...goodBody('Пробігти 5 км'), src: 'test' }));
+  assert.equal(r.res.code, 200, 'до 1 січня з ?src=test приймається');
+  assert.equal(r.calls.inserted[0].is_test, true); assert.equal(r.calls.ml, 0, 'у MailerLite не йде');
+  r = await call(createHandler, D['01.01 00:00'], post({ ...goodBody('Пробігти 5 км'), src: 'share' }));
+  assert.equal(r.calls.inserted[0].is_test, false); assert.equal(r.calls.inserted[0].src, 'share');
+  r = await call(createHandler, D['01.01 00:00'], post({ ...goodBody('ТЕСТ пробіжка'), src: 'share' }));
+  assert.equal(r.calls.inserted[0].is_test, true);
+  r = await call(createHandler, D['31.12'], post({ ...goodBody('Пробігти 5 км'), src: 'share' }));
+  assert.equal(r.res.code, 403, 'справжня ціль до 1 січня не приймається');
+});
+
+test('останній екран і дрібний текст; «Поділитися» ділиться лише загальною адресою', () => {
+  const html = readFileSync(new URL('../tsil.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('"Записати ціль":"Далі"')); assert.ok(!html.includes('Записати прогноз'));
+  assert.ok(html.includes('Твою ціль бачу лише я, Світлана. Для аналізу відповідей мені допомагає ШІ, але без твоєї пошти. Щоб видалити запис, напиши у відповідь на будь-який лист.'));
+  assert.ok(html.includes('Разом цікавіше. Поклич когось, хай теж запише ціль.') && html.includes('>Поділитися<'));
+  assert.ok(html.includes('const SHARE_URL="https://www.svitlana-slipchenko.pp.ua/tsil?src=share"'));
+  const handler = html.slice(html.indexOf('sh.onclick='), html.indexOf('window.scrollTo', html.indexOf('sh.onclick=')));
+  assert.ok(handler.includes('SHARE_URL') && !/result|link|goal/.test(handler), handler);
 });

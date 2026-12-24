@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Звірка: одна ціль до 31 березня</title>
+<title>Звірка: одна ціль до 31 березня</title>
 <link rel="icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ h2{font:800 clamp(22px,4vw,30px)/1.15 Raleway,sans-serif;margin:0 0 14px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><h1>Одна ціль до 31 березня</h1></div></header>
+<header class="top"><div class="wrap"><h1>Одна ціль до 31 березня</h1></div></header>
 <main><div class="wrap" id="app"><p class="small">Завантажую...</p></div></main>
 <script>
 {
@@ -69,8 +69,8 @@ function render(){const g=`<p class="goal">${esc(v.goal)}</p>`;
  if(v.stage==="final"){
   if(v.final)return renderFinal();
   app.innerHTML=g+`<div class="q"><h3>Це сталося?</h3><p class="hint">«Майже» поки що означає «ні».</p>${opts("done",["Так","Ні"])}</div><p class="err" id="err" aria-live="polite"></p><button class="btn" id="send">Відповісти й побачити прогноз</button>`;return}
- if(v.early){app.innerHTML=g+`<h2>Ще зарано. Повертайся 31 січня.</h2>`;return}
- if(v.answered){app.innerHTML=g+`<h2>Відповідь уже записано. Дякую!</h2><p>${v.stage==="jan"?"Наступне питання прийде 28 лютого.":"31 березня відкриємо прогноз."}</p>`;return}
+ if(v.early){app.innerHTML=g+`<h2>Ще зарано. Повертайся 31 січня.</h2>`;return}
+ if(v.answered){app.innerHTML=g+`<h2>Відповідь уже записано. Дякую!</h2><p>${v.stage==="jan"?"Наступне питання прийде 28 лютого.":"31 березня відкриємо прогноз."}</p>`;return}
  app.innerHTML=g+`<div class="q"><h3>Ти ще йдеш до цього?</h3>${opts("going",GOING)}</div>`+
   `<div class="q"><h3>Згадай останні два тижні: як часто ти щось для цього робиш?</h3>${opts("freq",FREQ)}</div>`+
   `<div class="q"><h3>Що ти тепер робиш інакше, ніж на початку?</h3><p class="hint">Необов'язково.</p><textarea id="changed" maxlength="1000">${esc(a.changed||"")}</textarea></div>`+
@@ -93,7 +93,7 @@ app.addEventListener("click",async e=>{
  e.target.disabled=true;e.target.textContent="Записую...";
  try{const r=await fetch("/api/tsil-zvirka",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
   if(r.ok&&v.stage==="final"){v=j;return renderFinal()}
-  if(r.ok||j.error==="answered"){v.answered=true;app.innerHTML=`<p class="goal">${esc(v.goal)}</p><h2>Дякую. Відповідь записано.</h2><p>${v.stage==="jan"?"Наступне питання прийде 28 лютого.":"31 березня відкриємо прогноз."}</p>`;return}
+  if(r.ok||j.error==="answered"){v.answered=true;app.innerHTML=`<p class="goal">${esc(v.goal)}</p><h2>Дякую. Відповідь записано.</h2><p>${v.stage==="jan"?"Наступне питання прийде 28 лютого.":"31 березня відкриємо прогноз."}</p>`;return}
   if(j.error==="stage_changed"||j.error==="early")return load();
   throw 0}
  catch(x){e.target.disabled=false;e.target.textContent="Спробувати ще раз";err.textContent="Не вдалося записати. Перевір інтернет і спробуй ще раз."}});
