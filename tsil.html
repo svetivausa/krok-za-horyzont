@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Одна ціль до 31 березня | Крок за горизонт</title>
+<meta name="description" content="Обери одну ціль і дай відповідь на 14 питань. Ми запишемо прогноз і відкриємо його 31 березня: хто вгадає, ти, статистика чи Формула результату?">
+<!-- до 1 січня сторінка прихована: прибрати noindex разом із додаванням у меню і sitemap -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://www.svitlana-slipchenko.pp.ua/tsil">
+<link rel="icon" href="/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Крок за горизонт">
+<meta property="og:url" content="https://www.svitlana-slipchenko.pp.ua/tsil">
+<meta property="og:title" content="Одна ціль до 31 березня">
+<meta property="og:description" content="14 питань, кілька хвилин. Прогноз запечатаємо і відкриємо 31 березня: хто вгадає, ти, статистика чи Формула результату?">
+<meta property="og:locale" content="uk_UA">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1612);--ink:light-dark(#14201a,#e8f0eb);--soft:light-dark(#5b6b62,#9fb2a7);--field:light-dark(#1e6b48,#174f37);--fieldink:#f2fbf5;--line:light-dark(#d9e4dd,#25352c);--card:light-dark(#f4f8f5,#16211b);--acc:light-dark(#e2553a,#ff7b5f);--accsoft:light-dark(#fde8e2,#3a1e18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--field);color:var(--fieldink);padding:clamp(24px,4vw,48px) max(5vw,16px) 28px}
+.wrap{max-width:680px;margin:0 auto}
+h1{font:800 clamp(30px,5.5vw,44px)/1.08 Raleway,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+.lead{margin:0;max-width:56ch;opacity:.92}
+.when{margin:12px 0 0;font-size:14px;opacity:.8}
+.dots{display:flex;gap:8px;margin-top:22px}
+.dots i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.28)}
+.dots i.done{background:#cdeedd}.dots i.on{background:var(--acc)}
+main{padding:28px max(5vw,16px) 56px}
+.q{margin:0 0 28px}
+.q h3{font:600 17px/1.4 Manrope,sans-serif;margin:0 0 4px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%}
+.opt:hover{border-color:var(--soft)}
+.opt:focus-visible,textarea:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt .mk{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--soft)}
+.opt.sq .mk{border-radius:5px}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+.opt[aria-pressed=true] .mk{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 3px var(--accsoft)}
+textarea,input[type=email]{width:100%;font:16px/1.5 Manrope,sans-serif;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:6px}
+textarea{min-height:96px;resize:vertical}
+.count{color:var(--soft);font-size:13px;text-align:right;margin:4px 0 0}
+.range{display:flex;align-items:center;gap:14px;margin-top:6px}
+input[type=range]{flex:1;accent-color:var(--acc);height:44px}
+/* поки не вибрано: рівна сіра шкала без повзунка, щоб не підказувати 50% */
+input[type=range].unset{-webkit-appearance:none;appearance:none;background:linear-gradient(var(--line),var(--line)) center/100% 8px no-repeat;border-radius:4px;cursor:pointer}
+input[type=range].unset::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:44px;opacity:0}
+input[type=range].unset::-moz-range-thumb{opacity:0;border:0}
+input[type=range].unset::-moz-range-progress{background:transparent}
+.rv{font:800 26px/1 Raleway,sans-serif;min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+.scale{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;margin-right:calc(3em + 14px)}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);margin-top:14px}
+.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--acc)}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;font:700 16px Manrope,sans-serif;cursor:pointer;border:1.5px solid var(--line);background:transparent;color:inherit}
+.btn.main{background:var(--field);border-color:var(--field);color:var(--fieldink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.err{color:var(--acc);font-size:14px;min-height:1.4em;margin:0}
+.done h2{font:800 clamp(24px,4vw,32px)/1.15 Raleway,sans-serif;margin:0 0 16px}
+.goal{border-left:4px solid var(--field);padding:6px 0 6px 14px;margin:0 0 14px;font-size:18px}
+.small{color:var(--soft);font-size:14px}
+.save{margin-top:24px;padding:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.save p{margin:0 0 10px}
+.save a{display:block;color:var(--field);font-weight:600;word-break:break-all;margin:0 0 12px}
+.warn{color:var(--acc);font-weight:600;margin:12px 0 0}
+</style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Одна ціль до 31 березня</h1>
+  <p class="lead" id="lead">Обери одну ціль. Дай відповідь на 14 питань, це кілька хвилин. Ми запишемо прогноз і нікому його не покажемо, навіть тобі. 31 березня відкриємо й подивимось, хто вгадав: ти, статистика чи Формула результату.</p>
+  <p class="when" id="when">Прийом цілей до 15 січня 2027 включно (час Києва).</p>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+</div></header>
+<main><div class="wrap" id="app"></div><input type="text" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></main>
+<script>
+{
+// Тексти дослівно. Бали рахує сервер: сюди йде лише номер вибраного варіанта.
+const Q=[
+ {id:"goal",s:0,t:"text",max:250,q:"Уяви: сьогодні 31 березня, і в тебе вийшло. Що саме сталося?",h:"Опиши так, щоб можна було сказати «сталося» або «не сталося». Не «підтягнути англійську», а «15 хвилин поговорити англійською з незнайомою людиною»."},
+ {id:"proof",s:0,t:"text",max:500,q:"Як про це дізнається хтось, крім тебе? Що він побачить або почує?"},
+ {id:"self_p",s:0,t:"range",q:"Наскільки ти віриш, що так і буде?"},
+ {id:"b",s:1,t:"choice",q:"Уяви, що про твій результат ніхто ніколи не дізнається. Наскільки він тобі потрібен тепер?",o:["Так само сильно","Потрібен, але вже менше","Майже не потрібен","Тоді він мені ні до чого"]},
+ {id:"press",s:1,t:"choice",q:"Для кого ще це важливо, крім тебе?",o:["На мене розраховують, відмовитись буде непросто","Хтось чекає, але я можу передумати","Це важливо лише мені"]},
+ {id:"d_f",s:2,t:"choice",q:"Згадай останні два тижні. Як часто ти щось для цього робиш?",o:["Майже щодня","Кілька разів на тиждень","Було раз чи два","Ще збираюсь почати"]},
+ {id:"d_v",s:2,t:"choice",q:"Наскільки ясно ти бачиш, що робити далі?",o:["Знаю кроки і вже йду ними","Знаю перший крок, далі розберусь","Поки читаю, дивлюсь, готуюсь","Ще не знаю, з чого почати"]},
+ {id:"d_q",s:2,t:"choice",q:"Як ти зрозумієш, що рухаєшся правильно?",o:["Підкаже людина, яка це вміє","Порівняю з тими, у кого вже вийшло","Відчую","Ще не думаю про це"]},
+ {id:"p",s:3,t:"choice",q:"Що ти кажеш собі, коли думаєш про цю ціль?",o:["«Я це вмію»","«Я вчуся, і в мене вийде»","«Спробую, а там побачимо»","«Мабуть, це не для мене»"]},
+ {id:"o",s:3,t:"choice",q:"Що відбувається навколо, коли ти берешся за це?",o:["Мені допомагають","Ніхто не заважає","Часом щось гальмує","Майже завжди щось стає на заваді"]},
+ {id:"m",s:3,t:"choice",q:"Згадай останній шанс, який міг наблизити тебе до цього. Як ти з такими шансами зазвичай?",o:["Беру і пробую","Помічаю, але відкладаю","Розумію вже потім, що то був шанс","Не пригадую такого"]},
+ {id:"res",s:4,t:"multi",opt:1,q:"На що ти вже можеш спертися? Познач усе, що є.",o:["Час","Сили","Гроші","Знання й навички","Люди, до яких можна звернутись"]},
+ {id:"st",s:4,t:"choice",q:"Згадай, коли щось пішло не так. Через скільки ти знову берешся за справу?",o:["Через кілька днів","Через кілька тижнів","Через кілька місяців","Зазвичай уже не повертаюсь"]},
+ {id:"pi",s:4,t:"choice",q:"Що в цій цілі не зміниться, хоч скільки старайся? Наприклад, вік, закон чи дати.",o:["Такого немає","Є, але це не завадить","Є, і це може завадити","Є, і через це може не вийти зовсім"]},
+ {id:"email",s:5,t:"email",q:"Твоя пошта"}
+];
+const STEPS=6,app=document.getElementById("app"),dots=document.getElementById("dots");
+const SRC=(new URLSearchParams(location.search).get("src")||"").replace(/[^\w-]/g,"").slice(0,40);
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+let st={step:-1,a:{res:[]},consent:false},result=null;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kyiv=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const closed=kyiv>"2027-01-15";
+// до 1 січня анкета відкривається лише з ?src=test
+const soon=kyiv<"2027-01-01"&&SRC!=="test";
+function drawDots(){dots.innerHTML=st.step<0||st.step>=STEPS?"":Array.from({length:STEPS},(_,i)=>`<i class="${i<st.step?"done":i===st.step?"on":""}"></i>`).join("")}
+function qHTML(q){const v=st.a[q.id];let h=`<div class="q"><h3>${esc(q.q)}</h3>${q.h?`<p class="hint">${esc(q.h)}</p>`:""}`;
+ if(q.t==="choice"||q.t==="multi")h+=`<div class="opts" role="group">`+q.o.map((l,i)=>{const on=q.t==="multi"?v.includes(i):v===i;return`<button type="button" class="opt ${q.t==="multi"?"sq":""}" data-q="${q.id}" data-i="${i}" aria-pressed="${on}"><span class="mk"></span><span>${esc(l)}</span></button>`}).join("")+`</div>`;
+ else if(q.t==="text")h+=`<textarea id="f_${q.id}" data-q="${q.id}" maxlength="${q.max}">${esc(v||"")}</textarea><p class="count" id="c_${q.id}">${(v||"").length} / ${q.max}</p>`;
+ else if(q.t==="email")h+=`<input type="email" id="f_email" data-q="email" value="${esc(v||"")}" autocomplete="email" inputmode="email">`;
+ else if(q.t==="range")h+=`<div class="range"><input type="range" id="f_self_p" data-q="self_p" min="0" max="100" step="1" value="${v??50}" class="${v===undefined?"unset":""}" aria-label="${esc(q.q)}"><span class="rv" id="rv">${v===undefined?"?":v+"%"}</span></div><div class="scale"><span>0%</span><span>100%</span></div>`;
+ return h+`</div>`}
+function render(keep){drawDots();
+ document.getElementById("lead").hidden=document.getElementById("when").hidden=st.step>=0;
+ if(soon){app.innerHTML=`<div class="done"><h2>Прийом цілей почнеться 1 січня</h2></div>`;document.getElementById("lead").hidden=document.getElementById("when").hidden=true;return}
+ if(closed){app.innerHTML=`<div class="done"><h2>Цього разу набір закрито. Дякую, що зазирнули.</h2></div>`;document.getElementById("when").hidden=true;return}
+ if(st.step<0){app.innerHTML=`<div class="nav" style="justify-content:flex-start"><button class="btn main" id="start">Обрати ціль</button></div>`;return}
+ if(st.step>=STEPS)return renderDone();
+ let h=Q.filter(q=>q.s===st.step).map(qHTML).join("");
+ if(st.step===STEPS-1)h+=`<label class="check"><input type="checkbox" id="consent" ${st.consent?"checked":""}><span>Мені є 18. Згода отримати листи про цю ціль: 31 січня, 28 лютого, 31 березня і одне нагадування у квітні, якщо не буде відповіді.</span></label><p class="small">Твою ціль бачить лише Світлана. Щоб видалити запис, напиши у відповідь на будь-який лист.</p>`;
+ h+=`<p class="err" id="err" aria-live="polite"></p><div class="nav"><button class="btn" id="back">Повернутися</button><button class="btn main" id="next">${st.step===STEPS-1?"Записати прогноз":"Далі"}</button></div>`;
+ app.innerHTML=h;if(!keep)window.scrollTo({top:0})}
+function missing(){const qs=Q.filter(q=>q.s===st.step&&!q.opt);
+ const m=qs.find(q=>{const v=st.a[q.id];if(q.t==="text")return !(v||"").trim();if(q.t==="email")return !EM.test((v||"").trim());return v===undefined});
+ if(m)return m.t==="email"?"Перевір адресу пошти: схоже, в ній помилка.":"Бракує відповіді: "+m.q;
+ if(st.step===STEPS-1&&!st.consent)return "Без згоди ми не зможемо написати тобі 31 березня.";return ""}
+function revealNext(qid){const cur=app.querySelector(`[data-q="${qid}"]`)?.closest(".q"),next=cur&&cur.nextElementSibling;if(!next)return;
+ const r=next.getBoundingClientRect();if(r.top>innerHeight*0.7)window.scrollBy({top:r.top-innerHeight*0.3,behavior:"smooth"})}
+app.addEventListener("click",e=>{
+ const b=e.target.closest(".opt");
+ if(b){const q=Q.find(x=>x.id===b.dataset.q),i=+b.dataset.i;
+  if(q.t==="multi"){const s=new Set(st.a[q.id]);s.has(i)?s.delete(i):s.add(i);st.a[q.id]=[...s].sort()}else st.a[q.id]=i;
+  render(true);app.querySelector(`[data-q="${q.id}"][data-i="${i}"]`)?.focus({preventScroll:true});if(q.t==="choice")revealNext(q.id);return}
+ if(e.target.id==="start"){st.step=0;render()}
+ if(e.target.id==="back"){st.step--;render()}
+ if(e.target.id==="next"){const m=missing();if(m){document.getElementById("err").textContent=m;return}
+  if(st.step===STEPS-1)submit();else{st.step++;render()}}
+ if(e.target.id==="retry")submit();
+});
+app.addEventListener("input",e=>{const id=e.target.dataset.q;
+ if(e.target.id==="consent"){st.consent=e.target.checked;return}
+ if(!id)return;
+ if(id==="self_p"){st.a.self_p=+e.target.value;e.target.classList.remove("unset");document.getElementById("rv").textContent=e.target.value+"%";return}
+ st.a[id]=e.target.value;const c=document.getElementById("c_"+id);if(c)c.textContent=e.target.value.length+" / "+e.target.maxLength});
+app.addEventListener("change",e=>{if(e.target.id==="consent")st.consent=e.target.checked});
+const ERR={exists:"На цю пошту ціль уже записано.",soon:"Прийом цілей почнеться 1 січня 2027.",email:"Перевір адресу пошти: схоже, в ній помилка."};
+async function submit(){const btn=document.getElementById("next")||document.getElementById("retry");if(btn){btn.disabled=true;btn.textContent="Записую..."}
+ const a=st.a,body={goal:a.goal,proof:a.proof,self_p:a.self_p,email:(a.email||"").trim(),consent:st.consent,src:SRC,hp:document.getElementById("hp").value,
+  a:{b:a.b,press:a.press,d_f:a.d_f,d_v:a.d_v,d_q:a.d_q,p:a.p,o:a.o,m:a.m,res:a.res,st:a.st,pi:a.pi}};
+ let r,j;try{r=await fetch("/api/tsil",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});j=await r.json().catch(()=>({}))}catch(e){r=null}
+ if(r&&r.ok){result=j;st.step=STEPS;try{window.va("event",{name:"tsil_saved"})}catch(e){}render();return}
+ if(j&&j.error==="closed"){location.reload();return}
+ const msg=j&&ERR[j.error];
+ if(msg){render(true);document.getElementById("err").textContent=msg;return}
+ st.step=STEPS;result=null;render()}
+function renderDone(){
+ if(!result){app.innerHTML=`<div class="done"><h2>Не вдалося записати.</h2><p>Перевір інтернет і спробуй ще раз. Відповіді нікуди не зникли.</p><div class="nav" style="justify-content:flex-start"><button class="btn" id="back2">Повернутися</button><button class="btn main" id="retry">Спробувати ще раз</button></div></div>`;
+  document.getElementById("back2").onclick=()=>{st.step=STEPS-1;render()};return}
+ document.getElementById("lead").hidden=true;document.getElementById("when").hidden=true;
+ app.innerHTML=`<div class="done"><h2>Прогноз на твою ціль записано. Відкриємо його 31 березня.</h2><p class="goal">${esc(result.goal)}</p><p>Твоя власна оцінка: ${esc(result.self_p)}%</p>`+
+  (result.link?`<div class="save"><p>Збережи це посилання. За ним ти зможеш розповісти, як справи, і 31 березня побачити прогноз, навіть якщо лист загубиться.</p><a href="${esc(result.link)}" target="_blank" rel="noopener" id="link">${esc(result.link)}</a><button class="btn" id="copy">Скопіювати</button>${result.mail_ok===false?`<p class="warn">Схоже, листи на цю адресу не дійдуть. Тож посилання точно збережи.</p>`:""}</div>`:"")+`</div>`;
+ const cp=document.getElementById("copy");
+ if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(result.link)}catch(e){const s=getSelection(),r=document.createRange();r.selectNodeContents(document.getElementById("link"));s.removeAllRanges();s.addRange(r);document.execCommand("copy")}cp.textContent="Скопійовано"};
+ window.scrollTo({top:0})}
+render();
+}
+</script>
+</body>
+</html>
