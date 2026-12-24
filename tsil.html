@@ -46,8 +46,11 @@ textarea{min-height:96px;resize:vertical}
 .count{color:var(--soft);font-size:13px;text-align:right;margin:4px 0 0}
 .range{display:flex;align-items:center;gap:14px;margin-top:6px}
 input[type=range]{flex:1;accent-color:var(--acc);height:44px}
-input[type=range].unset::-webkit-slider-thumb{opacity:0}
-input[type=range].unset::-moz-range-thumb{opacity:0}
+/* поки не вибрано: рівна сіра шкала без повзунка, щоб не підказувати 50% */
+input[type=range].unset{-webkit-appearance:none;appearance:none;background:linear-gradient(var(--line),var(--line)) center/100% 8px no-repeat;border-radius:4px;cursor:pointer}
+input[type=range].unset::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:44px;opacity:0}
+input[type=range].unset::-moz-range-thumb{opacity:0;border:0}
+input[type=range].unset::-moz-range-progress{background:transparent}
 .rv{font:800 26px/1 Raleway,sans-serif;min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
 .scale{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;margin-right:calc(3em + 14px)}
 .check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);margin-top:14px}
@@ -107,6 +110,7 @@ function qHTML(q){const v=st.a[q.id];let h=`<div class="q"><h3>${esc(q.q)}</h3>$
  else if(q.t==="range")h+=`<div class="range"><input type="range" id="f_self_p" data-q="self_p" min="0" max="100" step="1" value="${v??50}" class="${v===undefined?"unset":""}" aria-label="${esc(q.q)}"><span class="rv" id="rv">${v===undefined?"?":v+"%"}</span></div><div class="scale"><span>0%</span><span>100%</span></div>`;
  return h+`</div>`}
 function render(keep){drawDots();
+ document.getElementById("lead").hidden=document.getElementById("when").hidden=st.step>=0;
  if(closed){app.innerHTML=`<div class="done"><h2>Цього разу набір закрито. Дякую, що зазирнули.</h2></div>`;document.getElementById("when").hidden=true;return}
  if(st.step<0){app.innerHTML=`<div class="nav" style="justify-content:flex-start"><button class="btn main" id="start">Обрати ціль</button></div>`;return}
  if(st.step>=STEPS)return renderDone();

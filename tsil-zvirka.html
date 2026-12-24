@@ -79,7 +79,7 @@ function renderFinal(){const f=v.final,best=new Set(f.closest);
  const names=f.closest.length>1?f.closest.slice(0,-1).join(", ")+" і "+f.closest[f.closest.length-1]:f.closest[0];
  app.innerHTML=`<p class="goal">${esc(v.goal)}</p><h2>${f.done?"Сталося.":"Цього разу не сталося."} Ось що прогнозували на старті</h2>`+
   `<div class="preds">${row("Ти",f.you)}${row("Статистика",f.stat)}${row("Формула",f.formula)}</div>`+
-  `<p><b>Найближче ${f.closest.length>1?"були":"було"}: ${esc(names)}.</b></p>`+
+  `<p><b>Найближче до правди: ${esc(names)}.</b></p>`+
   `<p class="small">Відсоток тут означає, наскільки ймовірним здавався результат на старті. Що ближче до 100% при «так» і до 0% при «ні», то точніше.</p>`}
 app.addEventListener("click",async e=>{
  const b=e.target.closest(".opt");if(b){a[b.dataset.q]=+b.dataset.i;if(document.getElementById("changed"))a.changed=document.getElementById("changed").value;render();return}
