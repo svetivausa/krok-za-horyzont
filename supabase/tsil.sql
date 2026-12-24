@@ -72,3 +72,10 @@ alter table public.tsil_goals    enable row level security;
 alter table public.tsil_checkins enable row level security;
 revoke all on public.tsil_goals, public.tsil_checkins from anon, authenticated;
 revoke all on sequence public.tsil_checkins_id_seq from anon, authenticated;
+
+-- 5. Права серверній ролі. Нові таблиці Supabase більше не відкриває API-ролям сам,
+-- тому service role (api/tsil.js) отримує їх явно; anon і authenticated лишаються без доступу.
+-- (Запущено окремо 24.12.2026 після першого запуску кроків 1–4.)
+grant select, insert, update, delete on public.tsil_goals, public.tsil_checkins to service_role;
+grant usage, select on sequence public.tsil_checkins_id_seq to service_role;
+notify pgrst, 'reload schema';
