@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Звірка: одна ціль до 31 березня</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1612);--ink:light-dark(#14201a,#e8f0eb);--soft:light-dark(#5b6b62,#9fb2a7);--field:light-dark(#1e6b48,#174f37);--fieldink:#f2fbf5;--line:light-dark(#d9e4dd,#25352c);--card:light-dark(#f4f8f5,#16211b);--acc:light-dark(#e2553a,#ff7b5f);--accsoft:light-dark(#fde8e2,#3a1e18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--field);color:var(--fieldink);padding:clamp(24px,4vw,48px) max(5vw,16px) 28px}
+.wrap{max-width:680px;margin:0 auto}
+h1{font:800 clamp(28px,5vw,40px)/1.08 Raleway,system-ui,sans-serif;margin:0;text-wrap:balance}
+main{padding:28px max(5vw,16px) 56px}
+.goal{border-left:4px solid var(--field);padding:6px 0 6px 14px;margin:0 0 24px;font-size:18px}
+.q{margin:0 0 26px}
+.q h3{font:600 17px/1.4 Manrope,sans-serif;margin:0 0 4px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%}
+.opt:hover{border-color:var(--soft)}
+.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt .mk{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+.opt[aria-pressed=true] .mk{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 3px var(--accsoft)}
+textarea{width:100%;min-height:96px;resize:vertical;font:16px/1.5 Manrope,sans-serif;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:6px}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;font:700 16px Manrope,sans-serif;cursor:pointer;border:1.5px solid var(--field);background:var(--field);color:var(--fieldink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.err{color:var(--acc);font-size:14px;min-height:1.4em;margin:0 0 8px}
+h2{font:800 clamp(22px,4vw,30px)/1.15 Raleway,sans-serif;margin:0 0 14px}
+.preds{display:grid;gap:10px;margin:18px 0}
+.pr{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) 3em;gap:10px;align-items:center}
+.pr b{font-weight:700}
+.tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.fl{display:block;height:100%;border-radius:7px;background:var(--soft)}
+.pr.best .fl{background:var(--field)}
+.pv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.small{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>Одна ціль до 31 березня</h1></div></header>
+<main><div class="wrap" id="app"><p class="small">Завантажую...</p></div></main>
+<script>
+{
+const app=document.getElementById("app");
+// токен одразу прибираємо з адресного рядка, щоб він не лишився в історії та закладках
+// (для оновлення сторінки він лишається в sessionStorage цієї вкладки)
+const fromUrl=new URLSearchParams(location.search).get("t")||"";
+let T=fromUrl;try{if(fromUrl)sessionStorage.setItem("tsil_t",fromUrl);else T=sessionStorage.getItem("tsil_t")||""}catch(e){}
+if(fromUrl)history.replaceState(null,"",location.pathname);
+const GOING=["Так","Ні, ціль відпущено"],FREQ=["Майже щодня","Кілька разів на тиждень","Було раз чи два","Зовсім не роблю"];
+let v=null,a={};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opts=(id,list)=>`<div class="opts" role="group">`+list.map((l,i)=>`<button type="button" class="opt" data-q="${id}" data-i="${i}" aria-pressed="${a[id]===i}"><span class="mk"></span><span>${esc(l)}</span></button>`).join("")+`</div>`;
+const fail=t=>{app.innerHTML=`<h2>${t}</h2><p class="small">Якщо так і має бути, напиши у відповідь на лист.</p>`};
+async function load(){
+ if(!T)return fail("Посилання неповне.");
+ try{const r=await fetch("/api/tsil-zvirka?t="+encodeURIComponent(T),{cache:"no-store"});
+  if(r.status===404)return fail("Посилання не спрацювало.");if(!r.ok)throw 0;v=await r.json();render()}
+ catch(e){fail("Не вдалося завантажити. Спробуй ще раз трохи згодом.")}}
+function render(){const g=`<p class="goal">${esc(v.goal)}</p>`;
+ if(v.stage==="final"){
+  if(v.final)return renderFinal();
+  app.innerHTML=g+`<div class="q"><h3>Це сталося?</h3><p class="hint">«Майже» поки що означає «ні».</p>${opts("done",["Так","Ні"])}</div><p class="err" id="err" aria-live="polite"></p><button class="btn" id="send">Відповісти й побачити прогноз</button>`;return}
+ if(v.answered){app.innerHTML=g+`<h2>Відповідь уже записано. Дякую!</h2><p>${v.stage==="jan"?"Наступне питання прийде 28 лютого.":"31 березня відкриємо прогноз."}</p>`;return}
+ app.innerHTML=g+`<div class="q"><h3>Ти ще йдеш до цього?</h3>${opts("going",GOING)}</div>`+
+  `<div class="q"><h3>Згадай останні два тижні: як часто ти щось для цього робиш?</h3>${opts("freq",FREQ)}</div>`+
+  `<div class="q"><h3>Що ти тепер робиш інакше, ніж на початку?</h3><p class="hint">Необов'язково.</p><textarea id="changed" maxlength="1000">${esc(a.changed||"")}</textarea></div>`+
+  `<p class="err" id="err" aria-live="polite"></p><button class="btn" id="send">Надіслати</button>`}
+function renderFinal(){const f=v.final,best=new Set(f.closest);
+ const row=(n,p)=>`<div class="pr ${best.has(n)?"best":""}"><b>${n}</b><span class="tr"><span class="fl" style="width:${Math.max(3,p)}%"></span></span><span class="pv">${p}%</span></div>`;
+ const names=f.closest.length>1?f.closest.slice(0,-1).join(", ")+" і "+f.closest[f.closest.length-1]:f.closest[0];
+ app.innerHTML=`<p class="goal">${esc(v.goal)}</p><h2>${f.done?"Сталося.":"Цього разу не сталося."} Ось що прогнозували на старті</h2>`+
+  `<div class="preds">${row("Ти",f.you)}${row("Статистика",f.stat)}${row("Формула",f.formula)}</div>`+
+  `<p><b>Найближче ${f.closest.length>1?"були":"було"}: ${esc(names)}.</b></p>`+
+  `<p class="small">Відсоток тут означає, наскільки ймовірним здавався результат на старті. Що ближче до 100% при «так» і до 0% при «ні», то точніше.</p>`}
+app.addEventListener("click",async e=>{
+ const b=e.target.closest(".opt");if(b){a[b.dataset.q]=+b.dataset.i;if(document.getElementById("changed"))a.changed=document.getElementById("changed").value;render();return}
+ if(e.target.id!=="send")return;
+ const err=document.getElementById("err");let body={t:T,stage:v.stage};
+ if(v.stage==="final"){if(a.done===undefined){err.textContent="Обери «Так» або «Ні».";return}body.done=a.done===0}
+ else{if(a.going===undefined){err.textContent="Бракує відповіді: Ти ще йдеш до цього?";return}
+  if(a.freq===undefined){err.textContent="Бракує відповіді: як часто ти щось для цього робиш?";return}
+  body.going=a.going===0;body.freq=a.freq;body.changed=document.getElementById("changed").value}
+ e.target.disabled=true;e.target.textContent="Записую...";
+ try{const r=await fetch("/api/tsil-zvirka",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
+  if(r.ok&&v.stage==="final"){v=j;return renderFinal()}
+  if(r.ok||j.error==="answered"){v.answered=true;app.innerHTML=`<p class="goal">${esc(v.goal)}</p><h2>Дякую. Відповідь записано.</h2><p>${v.stage==="jan"?"Наступне питання прийде 28 лютого.":"31 березня відкриємо прогноз."}</p>`;return}
+  if(j.error==="stage_changed")return load();
+  throw 0}
+ catch(x){e.target.disabled=false;e.target.textContent="Спробувати ще раз";err.textContent="Не вдалося записати. Перевір інтернет і спробуй ще раз."}});
+load();
+}
+</script>
+</body>
+</html>
