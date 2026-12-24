@@ -2,14 +2,15 @@
 // Прогноз рахується тут один раз і назовні не віддається: у відповіді лише ціль і власна оцінка.
 // Змінні Vercel: SUPABASE_SERVICE_ROLE_KEY, MAILERLITE_API_KEY, RESEND_API_KEY, PROGNOZ_REPORT_EMAIL, RESEND_FROM (необов'язкова).
 import { randomBytes } from 'node:crypto';
-import { parseAnswers, forecast, weeksLeft, intake, isTestGoal, noMail, mailerlite, SUPABASE_URL, sbHeaders } from './_tsil.js';
+import { parseAnswers, forecast, weeksLeft, intake, isTestGoal, noMail, mailerlite, zvirkaLink, SUPABASE_URL, sbHeaders } from './_tsil.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const REPORT_EVERY = 10;
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 
 // Тіло відповіді після запису. Окремою функцією, щоб автотест перевіряв: прогнозів тут немає.
-export const createdBody = row => ({ success: true, goal: row.goal, self_p: row.self_p });
+// link: особисте посилання на звірку; mail_ok: false, якщо листи на цю адресу, схоже, не дійдуть.
+export const createdBody = (row, mailOk = true) => ({ success: true, goal: row.goal, self_p: row.self_p, link: zvirkaLink(row.token), mail_ok: mailOk });
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -60,17 +61,19 @@ export default async function handler(req, res) {
   }
 
   // MailerLite: тільки справжні цілі і не службові адреси. Помилка лише в лог.
+  let mailOk = true;
   if (!test && !noMail(email)) {
     try {
       // tsil_final не надсилаємо: сегмент квітневого листа шукає «tsil_final is not set»
-      await mailerlite(email, { tsil_goal: row.goal, tsil_token: row.token }, { addToGroup: true });
-    } catch (e) { console.error('tsil: mailerlite failed', e.message); }
+      const status = await mailerlite(email, { tsil_goal: row.goal, tsil_token: row.token }, { addToGroup: true });
+      if (status !== 'active') { mailOk = false; console.error('tsil: mailerlite status', status); }
+    } catch (e) { mailOk = false; console.error('tsil: mailerlite failed', e.message); }
   }
   // звіт на кожній 10-й справжній цілі
   if (!test) {
     try { await maybeSendReport(key); } catch (e) { console.error('tsil: report failed', e.message); }
   }
-  return res.status(200).json(createdBody(row));
+  return res.status(200).json(createdBody(row, mailOk));
 }
 
 async function maybeSendReport(key) {

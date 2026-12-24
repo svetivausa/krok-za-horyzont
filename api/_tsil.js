@@ -9,7 +9,12 @@ export const BASE_P = 0.43;
 export const END = '2027-03-31';    // день звірки
 export const OPEN = '2027-01-01';   // перший день прийому
 export const CLOSE = '2027-01-15';  // останній день прийому (включно)
+export const JAN = '2027-01-31';    // з цього дня відкривається перша звірка
 export const FEB = '2027-02-28';    // з цього дня етап звірки «лютий»
+
+// особисте посилання на звірку (те саме, що в листах)
+export const SITE = 'https://www.svitlana-slipchenko.pp.ua';
+export const zvirkaLink = token => `${SITE}/tsil-zvirka?t=${token}`;
 
 // Питання 4–14: тексти дослівно (для запису в базу) і бали.
 // Порядок варіантів збігається з tsil.html, це перевіряє автотест.
@@ -47,6 +52,8 @@ export function intake(now) {
   const d = kyivDate(now);
   return d < OPEN ? 'soon' : d <= CLOSE ? 'open' : 'closed';
 }
+// до 31 січня звірки ще немає: посилання показує лише ціль
+export const early = now => kyivDate(now) < JAN;
 // етап звірки: до 27 лютого січень, з 28 лютого лютий, з 31 березня фінал
 export function stage(now) {
   const d = kyivDate(now);
@@ -119,6 +126,8 @@ export function zvirkaView(g, checkins, now) {
   const view = { goal: g.goal, stage: st };
   if (st === 'final') {
     if (g.final_done === true || g.final_done === false) view.final = verdict(g);
+  } else if (early(now)) {
+    view.early = true;
   } else {
     view.answered = (checkins || []).some(c => c.stage === st);
   }
@@ -155,5 +164,8 @@ export async function mailerlite(email, fields, { addToGroup }) {
     if (!group) group = (await call('/groups', { method: 'POST', body: JSON.stringify({ name: ML_GROUP }) })).data;
     body.groups = [group.id];
   }
-  await call('/subscribers', { method: 'POST', body: JSON.stringify(body) });
+  // повертає статус підписника: 'active', 'unsubscribed' тощо.
+  // Відписаних назад не підписуємо: resubscribe не передаємо.
+  const r = await call('/subscribers', { method: 'POST', body: JSON.stringify(body) });
+  return r?.data?.status || null;
 }

@@ -69,6 +69,7 @@ function render(){const g=`<p class="goal">${esc(v.goal)}</p>`;
  if(v.stage==="final"){
   if(v.final)return renderFinal();
   app.innerHTML=g+`<div class="q"><h3>Це сталося?</h3><p class="hint">«Майже» поки що означає «ні».</p>${opts("done",["Так","Ні"])}</div><p class="err" id="err" aria-live="polite"></p><button class="btn" id="send">Відповісти й побачити прогноз</button>`;return}
+ if(v.early){app.innerHTML=g+`<h2>Ще зарано. Повертайся 31 січня.</h2>`;return}
  if(v.answered){app.innerHTML=g+`<h2>Відповідь уже записано. Дякую!</h2><p>${v.stage==="jan"?"Наступне питання прийде 28 лютого.":"31 березня відкриємо прогноз."}</p>`;return}
  app.innerHTML=g+`<div class="q"><h3>Ти ще йдеш до цього?</h3>${opts("going",GOING)}</div>`+
   `<div class="q"><h3>Згадай останні два тижні: як часто ти щось для цього робиш?</h3>${opts("freq",FREQ)}</div>`+
@@ -93,7 +94,7 @@ app.addEventListener("click",async e=>{
  try{const r=await fetch("/api/tsil-zvirka",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
   if(r.ok&&v.stage==="final"){v=j;return renderFinal()}
   if(r.ok||j.error==="answered"){v.answered=true;app.innerHTML=`<p class="goal">${esc(v.goal)}</p><h2>Дякую. Відповідь записано.</h2><p>${v.stage==="jan"?"Наступне питання прийде 28 лютого.":"31 березня відкриємо прогноз."}</p>`;return}
-  if(j.error==="stage_changed")return load();
+  if(j.error==="stage_changed"||j.error==="early")return load();
   throw 0}
  catch(x){e.target.disabled=false;e.target.textContent="Спробувати ще раз";err.textContent="Не вдалося записати. Перевір інтернет і спробуй ще раз."}});
 load();

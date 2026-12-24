@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Одна ціль до 31 березня | Крок за горизонт</title>
 <meta name="description" content="Обери одну ціль і дай відповідь на 14 питань. Ми запишемо прогноз і відкриємо його 31 березня: хто вгадає, ти, статистика чи Формула результату?">
+<!-- до 1 січня сторінка прихована: прибрати noindex разом із додаванням у меню і sitemap -->
+<meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://www.svitlana-slipchenko.pp.ua/tsil">
 <link rel="icon" href="/logo.png">
 <meta property="og:type" content="website">
@@ -63,6 +65,10 @@ input[type=range].unset::-moz-range-progress{background:transparent}
 .done h2{font:800 clamp(24px,4vw,32px)/1.15 Raleway,sans-serif;margin:0 0 16px}
 .goal{border-left:4px solid var(--field);padding:6px 0 6px 14px;margin:0 0 14px;font-size:18px}
 .small{color:var(--soft);font-size:14px}
+.save{margin-top:24px;padding:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.save p{margin:0 0 10px}
+.save a{display:block;color:var(--field);font-weight:600;word-break:break-all;margin:0 0 12px}
+.warn{color:var(--acc);font-weight:600;margin:12px 0 0}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -102,6 +108,8 @@ let st={step:-1,a:{res:[]},consent:false},result=null;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kyiv=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const closed=kyiv>"2027-01-15";
+// до 1 січня анкета відкривається лише з ?src=test
+const soon=kyiv<"2027-01-01"&&SRC!=="test";
 function drawDots(){dots.innerHTML=st.step<0||st.step>=STEPS?"":Array.from({length:STEPS},(_,i)=>`<i class="${i<st.step?"done":i===st.step?"on":""}"></i>`).join("")}
 function qHTML(q){const v=st.a[q.id];let h=`<div class="q"><h3>${esc(q.q)}</h3>${q.h?`<p class="hint">${esc(q.h)}</p>`:""}`;
  if(q.t==="choice"||q.t==="multi")h+=`<div class="opts" role="group">`+q.o.map((l,i)=>{const on=q.t==="multi"?v.includes(i):v===i;return`<button type="button" class="opt ${q.t==="multi"?"sq":""}" data-q="${q.id}" data-i="${i}" aria-pressed="${on}"><span class="mk"></span><span>${esc(l)}</span></button>`}).join("")+`</div>`;
@@ -111,6 +119,7 @@ function qHTML(q){const v=st.a[q.id];let h=`<div class="q"><h3>${esc(q.q)}</h3>$
  return h+`</div>`}
 function render(keep){drawDots();
  document.getElementById("lead").hidden=document.getElementById("when").hidden=st.step>=0;
+ if(soon){app.innerHTML=`<div class="done"><h2>Прийом цілей почнеться 1 січня</h2></div>`;document.getElementById("lead").hidden=document.getElementById("when").hidden=true;return}
  if(closed){app.innerHTML=`<div class="done"><h2>Цього разу набір закрито. Дякую, що зазирнули.</h2></div>`;document.getElementById("when").hidden=true;return}
  if(st.step<0){app.innerHTML=`<div class="nav" style="justify-content:flex-start"><button class="btn main" id="start">Обрати ціль</button></div>`;return}
  if(st.step>=STEPS)return renderDone();
@@ -155,7 +164,11 @@ function renderDone(){
  if(!result){app.innerHTML=`<div class="done"><h2>Не вдалося записати.</h2><p>Перевір інтернет і спробуй ще раз. Відповіді нікуди не зникли.</p><div class="nav" style="justify-content:flex-start"><button class="btn" id="back2">Повернутися</button><button class="btn main" id="retry">Спробувати ще раз</button></div></div>`;
   document.getElementById("back2").onclick=()=>{st.step=STEPS-1;render()};return}
  document.getElementById("lead").hidden=true;document.getElementById("when").hidden=true;
- app.innerHTML=`<div class="done"><h2>Прогноз на твою ціль записано. Відкриємо його 31 березня.</h2><p class="goal">${esc(result.goal)}</p><p>Твоя власна оцінка: ${esc(result.self_p)}%</p></div>`;window.scrollTo({top:0})}
+ app.innerHTML=`<div class="done"><h2>Прогноз на твою ціль записано. Відкриємо його 31 березня.</h2><p class="goal">${esc(result.goal)}</p><p>Твоя власна оцінка: ${esc(result.self_p)}%</p>`+
+  (result.link?`<div class="save"><p>Збережи це посилання. За ним ти зможеш розповісти, як справи, і 31 березня побачити прогноз, навіть якщо лист загубиться.</p><a href="${esc(result.link)}" target="_blank" rel="noopener" id="link">${esc(result.link)}</a><button class="btn" id="copy">Скопіювати</button>${result.mail_ok===false?`<p class="warn">Схоже, листи на цю адресу не дійдуть. Тож посилання точно збережи.</p>`:""}</div>`:"")+`</div>`;
+ const cp=document.getElementById("copy");
+ if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(result.link)}catch(e){const s=getSelection(),r=document.createRange();r.selectNodeContents(document.getElementById("link"));s.removeAllRanges();s.addRange(r);document.execCommand("copy")}cp.textContent="Скопійовано"};
+ window.scrollTo({top:0})}
 render();
 }
 </script>

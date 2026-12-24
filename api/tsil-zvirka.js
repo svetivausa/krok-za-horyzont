@@ -1,7 +1,7 @@
 // «Одна ціль до 31 березня»: звірка за токеном з листа.
 // GET лише читає (поштові сервіси самі відкривають посилання), записує тільки POST після натискання кнопки.
 // Прогнози віддаються лише з 31 березня і лише після фінальної відповіді (див. zvirkaView у _tsil.js).
-import { stage, zvirkaView, verdict, ZV_GOING, ZV_FREQ, LIMITS, isTestGoal, noMail, mailerlite, SUPABASE_URL, sbHeaders } from './_tsil.js';
+import { stage, early, zvirkaView, verdict, ZV_GOING, ZV_FREQ, LIMITS, isTestGoal, noMail, mailerlite, SUPABASE_URL, sbHeaders } from './_tsil.js';
 
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const TOKEN_RE = /^[\w-]{20,64}$/;
@@ -33,6 +33,8 @@ export default async function handler(req, res) {
   const b = req.body, st = stage(now);
   // сторінка передає етап, який показувала; якщо за цей час настав інший, просимо оновити
   if (b.stage !== st) return res.status(409).json({ error: 'stage_changed', stage: st });
+  // до 31 січня питань ще немає
+  if (st === 'jan' && early(now)) return res.status(409).json({ error: 'early' });
 
   try {
     if (st === 'final') {

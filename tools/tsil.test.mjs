@@ -100,7 +100,14 @@ function stubFetch(db) {
   globalThis.fetch = async (url, opts = {}) => {
     url = String(url);
     const ok = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-range': '0-0/1', ...headers } });
-    if (url.includes('mailerlite')) { calls.ml++; return ok({ data: [] }); }
+    if (url.includes('mailerlite')) {
+      calls.ml++;
+      if (url.endsWith('/subscribers') && opts.method === 'POST') {
+        if (db.mlFail) return ok({ message: 'unsubscribed' }, 422);
+        return ok({ data: { status: db.mlStatus || 'active' } });
+      }
+      return ok({ data: [] });
+    }
     if (url.includes('resend')) return ok({});
     if (url.includes('/tsil_goals') && opts.method === 'POST') {
       const row = JSON.parse(opts.body);
@@ -144,8 +151,11 @@ test('API запису: дати прийому', async () => {
 test('API запису: прогноз записано, але не віддано; MailerLite лише для справжніх', async () => {
   let r = await call(createHandler, D['01.01 00:00'], post(goodBody('Пробігти 5 км')));
   const row = r.calls.inserted[0];
-  assert.deepEqual(Object.keys(r.res.body).sort(), ['goal', 'self_p', 'success']);
-  assert.ok(!/formula|base_p|hold|reach|token/.test(JSON.stringify(r.res.body)));
+  assert.deepEqual(Object.keys(r.res.body).sort(), ['goal', 'link', 'mail_ok', 'self_p', 'success']);
+  const { link, ...rest } = r.res.body;
+  assert.ok(!/formula|base_p|hold|reach|token/.test(JSON.stringify(rest)));
+  assert.equal(link, 'https://www.svitlana-slipchenko.pp.ua/tsil-zvirka?t=' + row.token, 'особисте посилання = токен запису');
+  assert.equal(r.res.body.mail_ok, true);
   assert.equal(row.model, 'v0.5'); assert.equal(row.base_p, 0.43); assert.ok(row.formula_p > 0 && row.formula_p <= 0.95);
   assert.equal(row.answers.m.text, 'Беру і пробую'); assert.equal(row.answers.res.score, 10); assert.equal(row.is_test, false);
   assert.ok(r.calls.ml > 0, 'справжня ціль іде в MailerLite');
@@ -211,4 +221,45 @@ test('звірка: січень/лютий записує тільки POST, GE
   assert.equal(r.res.code, 400, 'без частоти не записує');
   r = await call(zvirkaHandler, D['28.02 00:00'], get, { goal: { ...goal(), tsil_checkins: [{ stage: 'feb' }] } });
   assert.equal(r.res.body.stage, 'feb'); assert.equal(r.res.body.answered, true);
+});
+
+test('особисте посилання: попередження, якщо MailerLite не прийняв адресу або людина відписана', async () => {
+  let r = await call(createHandler, D['01.01 00:00'], post(goodBody('Пробігти 5 км')), { mlStatus: 'unsubscribed' });
+  assert.equal(r.res.code, 200); assert.equal(r.res.body.mail_ok, false); assert.ok(r.res.body.link);
+  r = await call(createHandler, D['01.01 00:00'], post(goodBody('Пробігти 5 км')), { mlFail: true });
+  assert.equal(r.res.code, 200, 'ціль записано попри помилку MailerLite'); assert.equal(r.res.body.mail_ok, false);
+  // не підписуємо назад: у запиті до MailerLite немає resubscribe чи status
+  let sent = '';
+  const orig = globalThis.fetch;
+  mock.timers.enable({ apis: ['Date'], now: new Date(D['01.01 00:00']) });
+  stubFetch({});
+  const f = globalThis.fetch;
+  globalThis.fetch = (u, o = {}) => { if (String(u).endsWith('/subscribers')) sent = o.body; return f(u, o); };
+  try { await createHandler(post(goodBody('Пробігти 5 км')), fakeRes()); } finally { mock.timers.reset(); globalThis.fetch = orig; }
+  assert.ok(sent && !/resubscribe|"status"/.test(sent), sent);
+  const html = readFileSync(new URL('../tsil.html', import.meta.url), 'utf8');
+  for (const t of ['Збережи це посилання. За ним ти зможеш розповісти, як справи, і 31 березня побачити прогноз, навіть якщо лист загубиться.',
+    'Скопіювати', 'Схоже, листи на цю адресу не дійдуть. Тож посилання точно збережи.'])
+    assert.ok(html.includes(t), t);
+});
+
+test('до 1 січня: анкета лише з ?src=test, сторінка з noindex', () => {
+  const html = readFileSync(new URL('../tsil.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('Прийом цілей почнеться 1 січня'));
+  assert.ok(html.includes('const soon=kyiv<"2027-01-01"&&SRC!=="test"'));
+  assert.ok(/<meta name="robots" content="noindex/.test(html));
+});
+
+test('звірка до 31 січня: лише ціль і «Ще зарано», без питань і без запису', async () => {
+  for (const k of ['31.12', '01.01 00:00', '15.01 23:59', '16.01 00:00']) {
+    const r = await call(zvirkaHandler, D[k], get, { goal: goal() });
+    assert.equal(r.res.code, 200); assert.equal(r.res.body.early, true, k);
+    assert.equal(r.res.body.goal, 'Пробігти 5 км'); assert.ok(!('answered' in r.res.body)); assert.ok(!leak(r.res.body));
+    const p = await call(zvirkaHandler, D[k], post({ t: TOKEN, stage: 'jan', going: true, freq: 0 }), { goal: goal() });
+    assert.equal(p.res.code, 409); assert.equal(p.res.body.error, 'early');
+  }
+  const r = await call(zvirkaHandler, D['31.01'], get, { goal: goal() });
+  assert.ok(!r.res.body.early); assert.equal(r.res.body.answered, false);
+  const html = readFileSync(new URL('../tsil-zvirka.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('Ще зарано. Повертайся 31 січня.'));
 });
