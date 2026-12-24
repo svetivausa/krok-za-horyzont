@@ -62,7 +62,8 @@ export default async function handler(req, res) {
   // MailerLite: тільки справжні цілі і не службові адреси. Помилка лише в лог.
   if (!test && !noMail(email)) {
     try {
-      await mailerlite(email, { tsil_goal: row.goal, tsil_token: row.token, tsil_final: '' }, { addToGroup: true });
+      // tsil_final не надсилаємо: сегмент квітневого листа шукає «tsil_final is not set»
+      await mailerlite(email, { tsil_goal: row.goal, tsil_token: row.token }, { addToGroup: true });
     } catch (e) { console.error('tsil: mailerlite failed', e.message); }
   }
   // звіт на кожній 10-й справжній цілі
