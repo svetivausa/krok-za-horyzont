@@ -33,7 +33,10 @@ export default async function handler(req, res) {
   // Поле-пастка: людина його не бачить, бот заповнює. Мовчки «приймаємо» і нічого не робимо.
   if (typeof b.hp === 'string' && b.hp.trim() !== '') return res.status(200).json({ success: true });
 
-  if (b.mode !== 'live' && b.mode !== 'retro') return res.status(400).json({ error: 'Invalid mode' });
+  // Живий режим закрито: нових записів не приймаємо. Ті, хто вже в групі «Прогнозист»,
+  // отримують свої листи-звірки з автоматизації як і раніше (тут їх ніхто не чіпає).
+  if (b.mode === 'live') return res.status(410).json({ error: 'live_closed' });
+  if (b.mode !== 'retro') return res.status(400).json({ error: 'Invalid mode' });
   if (!isObj(b.model)) return res.status(400).json({ error: 'Invalid model' });
 
   const email = str(b.email, 254);

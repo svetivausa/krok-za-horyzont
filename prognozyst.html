@@ -32,6 +32,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans
 .wrap{max-width:680px;margin:0 auto}
 h1{font:700 clamp(28px,5vw,40px)/1.05 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
 .lead{margin:0;max-width:56ch;opacity:.92}
+.lead.tsil{margin-top:12px;font-weight:600;opacity:1}
+.lead.tsil a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .stem{display:flex;align-items:flex-start;margin-top:22px;gap:0}
 .node{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .node::before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:4px;background:rgba(255,255,255,.28)}
@@ -97,7 +99,8 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
 <body>
 <header class="top"><div class="wrap">
   <h1>Прогнозист: опитувальник</h1>
-  <p class="lead">Розбери історію, яка вже скінчилась, або подивись, куди веде ціль, над якою працюєш зараз. Сім компонентів Формули результату, близько семи хвилин.</p>
+  <p class="lead">Згадай історію, яка вже скінчилась: вийшло в тебе чи ні. Сім хвилин, і побачиш, що тобі допомогло, а що гальмувало.</p>
+  <p class="lead tsil" id="tsil" hidden>Є ціль, до якої ще йдеш? <a href="/tsil?src=prognozyst">Запиши її тут</a></p>
   <p class="cnt" id="cnt" hidden></p>
   <div class="stem" id="stem"></div>
 </div></header>
@@ -108,7 +111,6 @@ const STEPS=["Старт","Ціль","Бажання","Переконання","
 // ε питається лише в ретро-фіналі, тому там крок зветься «Випадок і фінал»
 const stepName=i=>i===STEPS.length-1&&st.a.mode==="retro"?"Випадок і фінал":STEPS[i];
 const Q=[
- {id:"mode",s:0,t:"choice",q:"Про яку ціль відповідаєш?",o:[["Про історію, яка вже завершилась. Розбір одразу","retro"],["Про ціль, над якою працюю зараз. Звірка через 6 і 12 місяців","live"]]},
  {id:"sphere",s:0,t:"choice",q:"Сфера цілі",o:[["Робота і гроші","work"],["Стосунки","rel"],["Здоров'я і тіло","health"],["Творчість","art"],["Навчання","study"],["Інше","other"]]},
  {id:"age",s:0,t:"choice",q:"Вік",o:[["до 25","<25"],["25–34","25-34"],["35–44","35-44"],["45–54","45-54"],["55+","55+"]]},
  {id:"consent",s:0,t:"multi",q:"Згода",o:[["Погоджуюсь, що відповіді збережуться без імені для дослідження Формули результату. Email потрібен лише для двох листів-звірок через 6 і 12 місяців.","yes"]]},
@@ -143,7 +145,9 @@ const Q=[
  {id:"email",s:8,only:"live",t:"email",q:"Email для звірки результату",h:"Прогноз має сенс лише тоді, коли його можна перевірити. Через 6 і 12 місяців надішлемо одне коротке питання: що вийшло. Більше нічого."}
 ];
 const app=document.getElementById("app"),stem=document.getElementById("stem");
-let st={step:0,a:{}};
+// лишився тільки режим завершеної історії (живий закрито 1 січня 2027, його звірки йдуть своїм ходом)
+const fresh=()=>({step:0,a:{mode:"retro"}});
+let st=fresh();
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const vis=q=>(!q.only||q.only===st.a.mode)&&(!q.show||q.show(st.a));
 const qt=q=>typeof q.q==="string"?q.q:q.q[st.a.mode||"live"];
@@ -193,8 +197,7 @@ app.addEventListener("click",e=>{
  if(e.target.id==="back"){st.step--;render()}
  if(e.target.id==="next"){const m=missing();if(m){document.getElementById("err").textContent="Бракує відповіді: "+qt(m);return}
   if(st.step===STEPS.length-1)submit();else{st.step++;render()}}
- if(e.target.id==="again"){st={step:0,a:{}};saved=null;render()}
- if(e.target.id==="live"){st={step:0,a:{mode:"live"}};saved=null;render()}
+ if(e.target.id==="again"){st=fresh();saved=null;render()}
  if(e.target.id==="share")share(e.target);
  if(e.target.id==="retry"){st.step=STEPS.length-1;render();submit()}
 });
@@ -276,7 +279,7 @@ function renderDone(){
   if(nearZero)h+=`<p class="flag">${zeroTxt}</p>`;
   if(a.fin_eps==="up"||a.fin_eps==="down")h+=`<p class="flag">І ще був випадок (ε) ${a.fin_eps==="up"?"на твою користь":"проти тебе"}. Він не скасовує решту формули, але сильно зсуває результат. Випадок не обирають. Але бачити в ньому шанс можна навчитись, і це вже Можливості.</p>`;
   h+=`<p>П'ять із семи компонентів у твоїх руках. Це Бажання, Переконання, Дії, Можливості і Ресурси. Наступну історію можна зібрати інакше.</p><p class="small">Це розбір за моделлю Формули результату, а не діагноз.</p></div>`+betaRow();
-  h+=`<div class="nav" style="justify-content:flex-start"><button class="btn main" id="live">Розібрати поточну ціль</button><button class="btn" id="share">Поділитися опитувальником</button><button class="btn" id="again">Ще одна історія</button></div>`;
+  h+=`<div class="nav" style="justify-content:flex-start"><button class="btn main" id="share">Поділитися опитувальником</button><button class="btn" id="again">Ще одна історія</button></div>`;
  } else {
   h+=`<h2>Дякую. Ось твоя карта зараз.</h2>`+bars(list,top,red)+`<div class="verdict">${strongNow}${lows.length?`<h3>${lowsH("Найслабше місце","Найслабші місця")}</h3>${lowsP}${grow?"":"<p>Саме тут навіть невеликий крок дає найбільше, бо компоненти множаться.</p>"}`:noLows}${lowBelief?beliefFlag:""}${nearZero?`<p class="flag">${zeroTxt}</p>`:""}${rulesBlock}</div>`+betaRow();
   h+=`<p class="small">Через 6 і 12 місяців прийде одне коротке питання на пошту. А через рік покажемо, що модель прогнозувала на старті, і порівняємо з тим, що вийшло.</p>`;
@@ -291,6 +294,9 @@ async function share(btn){const url=location.origin+location.pathname+"?src=shar
  if(navigator.share){try{await navigator.share({title:"Прогнозист: опитувальник",text:"Розбери свою історію за Формулою результату",url})}catch(e){}return}
  try{await copyText(url);flash(btn,"Посилання скопійовано")}catch(e){flash(btn,"Не вдалося скопіювати")}}
 addEventListener("resize",()=>{clearTimeout(drawStem._t);drawStem._t=setTimeout(drawStem,150)});
+// 1–15 січня 2027 (час Києва) запрошення до «Одна ціль до 31 березня»; після 15 січня рядок зникає сам
+{const d=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ if(d>="2027-01-01"&&d<="2027-01-15")document.getElementById("tsil").hidden=false}
 fetch("/api/prognoz?count=1").then(r=>r.ok?r.json():null).then(j=>{const n=j&&+j.count;if(n>=10){const c=document.getElementById("cnt");c.textContent="Уже зібрано історій: "+n;c.hidden=false}}).catch(()=>{});
 render();
 }

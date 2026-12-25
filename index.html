@@ -114,6 +114,7 @@ a { text-decoration: none; color: inherit; }
 .nav-item:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.9); }
 .nav-item.active { background: rgba(92,53,184,0.35); color: #fff; border-color: var(--violet2); }
 .nav-item .ni { font-size: 1rem; flex-shrink: 0; }
+.nav-item[hidden] { display: none; }
 
 /* ─── Флагманський блок «Формула результату» ─── */
 .nav-program {
@@ -1524,8 +1525,14 @@ button { -webkit-tap-highlight-color:transparent; }
         <span class="nav-quiz-badge">безкоштовно</span>
       </a>
       <!--en--><a href="/prognozyst?src=menu" class="nav-item">
-        <span class="ni">◔</span> Прогнозист
+        <span class="ni">◔</span> Розбір історії
       </a><!--/en-->
+      <!--en--><a href="/tsil?src=menu" class="nav-item" id="nav-tsil" hidden>
+        <span class="ni">◎</span> Одна ціль до 31 березня
+      </a>
+      <script>/* пункт видно лише 1–15 січня 2027 за Києвом, далі зникає сам */
+      (function(){var d=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      if(d>="2027-01-01"&&d<="2027-01-15")document.getElementById("nav-tsil").hidden=false})();</script><!--/en-->
       <!--en--><a href="/vezha?src=menu" class="nav-item">
         <span class="ni">◒</span> Вежа твого часу
       </a><!--/en-->
