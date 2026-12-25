@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Прогнозист: опитувальник</title>
+<title>Розбір історії: Формула результату</title>
 <meta name="description" content="Розбери історію, яка вже скінчилась, і побач, що тоді насправді вирішило фінал. Сім компонентів Формули результату, сім хвилин.">
 <link rel="canonical" href="https://www.svitlana-slipchenko.pp.ua/prognozyst">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Крок за горизонт">
 <meta property="og:url" content="https://www.svitlana-slipchenko.pp.ua/prognozyst">
-<meta property="og:title" content="Прогнозист: розбери свою історію">
+<meta property="og:title" content="Розбір історії: що допомогло, а що гальмувало">
 <meta property="og:description" content="Розбери історію, яка вже скінчилась, і побач, що тоді насправді вирішило фінал. Сім компонентів Формули результату, сім хвилин.">
-<meta property="og:image" content="https://www.svitlana-slipchenko.pp.ua/prognozyst-og.png">
+<meta property="og:image" content="https://www.svitlana-slipchenko.pp.ua/razbir-istorii-og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Прогнозист. Що тоді насправді вирішило фінал?">
+<meta property="og:image:alt" content="Розбір історії. Що тоді насправді вирішило фінал?">
 <meta property="og:locale" content="uk_UA">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Прогнозист: розбери свою історію">
+<meta name="twitter:title" content="Розбір історії: що допомогло, а що гальмувало">
 <meta name="twitter:description" content="Розбери історію, яка вже скінчилась, і побач, що тоді насправді вирішило фінал. Сім компонентів Формули результату, сім хвилин.">
-<meta name="twitter:image" content="https://www.svitlana-slipchenko.pp.ua/prognozyst-og.png">
+<meta name="twitter:image" content="https://www.svitlana-slipchenko.pp.ua/razbir-istorii-og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -98,7 +98,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>Прогнозист: опитувальник</h1>
+  <h1>Розбір історії</h1>
   <p class="lead">Згадай історію, яка вже скінчилась: вийшло в тебе чи ні. Сім хвилин, і побачиш, що тобі допомогло, а що гальмувало.</p>
   <p class="lead tsil" id="tsil" hidden>Є ціль, до якої ще йдеш? <a href="/tsil?src=prognozyst">Запиши її тут</a></p>
   <p class="cnt" id="cnt" hidden></p>
@@ -113,7 +113,7 @@ const stepName=i=>i===STEPS.length-1&&st.a.mode==="retro"?"Випадок і ф�
 const Q=[
  {id:"sphere",s:0,t:"choice",q:"Сфера цілі",o:[["Робота і гроші","work"],["Стосунки","rel"],["Здоров'я і тіло","health"],["Творчість","art"],["Навчання","study"],["Інше","other"]]},
  {id:"age",s:0,t:"choice",q:"Вік",o:[["до 25","<25"],["25–34","25-34"],["35–44","35-44"],["45–54","45-54"],["55+","55+"]]},
- {id:"consent",s:0,t:"multi",q:"Згода",o:[["Погоджуюсь, що відповіді збережуться без імені для дослідження Формули результату. Email потрібен лише для двох листів-звірок через 6 і 12 місяців.","yes"]]},
+ {id:"consent",s:0,t:"multi",q:"Згода",o:[["Погоджуюсь, що відповіді збережуться без імені для дослідження Формули результату. Аналізувати їх допомагає ШІ.","yes"]]},
  {id:"goal",s:1,t:"text",q:"Опиши ціль одним-двома реченнями",h:{live:"І як зрозуміти, що вона досягнута?",retro:"І як було зрозуміти, що вона досягнута?"}},
  {id:"scale",s:1,t:"choice",q:{retro:"Наскільки велика була ця ціль порівняно з тим, де ти був(ла), коли її ставив(ла)?",live:"Наскільки велика ця ціль порівняно з тим, де ти зараз?"},o:[["Помітний крок уперед",2],["Якісний стрибок, новий рівень",4],["Зміна життя, зовсім інший масштаб",10]]},
  {id:"years",s:1,t:"choice",q:{live:"За який час плануєш дійти?",retro:"Скільки часу минуло від старту до фіналу?"},o:[["До року",1],["1–2 роки",2],["3–5 років",4],["Понад 5 років",7]]},
@@ -291,7 +291,7 @@ function flash(btn,text){btn.textContent=text;clearTimeout(btn._t);btn._t=setTim
 function copyText(text){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(text);
  return new Promise((ok,no)=>{const t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px";document.body.appendChild(t);t.select();const done=document.execCommand("copy");t.remove();done?ok():no()})}
 async function share(btn){const url=location.origin+location.pathname+"?src=share";
- if(navigator.share){try{await navigator.share({title:"Прогнозист: опитувальник",text:"Розбери свою історію за Формулою результату",url})}catch(e){}return}
+ if(navigator.share){try{await navigator.share({title:"Розбір історії: Формула результату",text:"Розбери свою історію за Формулою результату",url})}catch(e){}return}
  try{await copyText(url);flash(btn,"Посилання скопійовано")}catch(e){flash(btn,"Не вдалося скопіювати")}}
 addEventListener("resize",()=>{clearTimeout(drawStem._t);drawStem._t=setTimeout(drawStem,150)});
 // 1–15 січня 2027 (час Києва) запрошення до «Одна ціль до 31 березня»; після 15 січня рядок зникає сам
